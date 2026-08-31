@@ -20,6 +20,11 @@ import {
   deactivateContextTagDefinition,
   deactivateRuleBreakDefinition,
 } from "@/app/actions/vocab";
+import {
+  MetaTraderPanel,
+  type MetaTraderSettingsData,
+  type SymbolMapItem,
+} from "@/components/modules/metatrader-panel";
 import { useI18n } from "@/components/layout/i18n-provider";
 
 type UserSettingsData = {
@@ -61,15 +66,21 @@ export function SettingsView({
   ruleBreaks,
   accounts,
   webhookToken,
+  metaTrader,
+  symbolMaps,
 }: {
   initialSettings: UserSettingsData;
   contextTags: VocabItem[];
   ruleBreaks: VocabItem[];
   accounts: AccountItem[];
   webhookToken: string | null;
+  metaTrader: MetaTraderSettingsData;
+  symbolMaps: SymbolMapItem[];
 }) {
   const { t } = useI18n();
-  const [tab, setTab] = useState<"General" | "Accounts" | "Vocabulary">("General");
+  const [tab, setTab] = useState<
+    "General" | "MetaTrader" | "Accounts" | "Vocabulary"
+  >("General");
   const [pending, startTransition] = useTransition();
   const [settings, setSettings] = useState({
     riskPerTrade: Number(initialSettings.riskPerTrade),
@@ -115,11 +126,17 @@ export function SettingsView({
       eyebrow={t("System")}
       description={t("Risk controls, vocabulary, and platform preferences.")}
       actions={
-        <Segmented value={tab} options={["General", "Accounts", "Vocabulary"]} onChange={(v) => setTab(v as typeof tab)} />
+        <Segmented
+          value={tab}
+          options={["General", "MetaTrader", "Accounts", "Vocabulary"]}
+          onChange={(v) => setTab(v as typeof tab)}
+        />
       }
     >
       {tab === "Accounts" ? (
         <AccountsPanel accounts={accounts} />
+      ) : tab === "MetaTrader" ? (
+        <MetaTraderPanel initial={metaTrader} initialMaps={symbolMaps} />
       ) : tab === "General" ? (
         <div className="space-y-3">
           <Surface>
