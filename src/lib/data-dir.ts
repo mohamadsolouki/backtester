@@ -13,7 +13,7 @@ export function dataDir(): string {
   if (explicit) return explicit;
 
   if (process.platform === "win32" && process.env.APPDATA) {
-    return join(process.env.APPDATA, "TradeOS");
+    return join(process.env.APPDATA, "Trade OS");
   }
   return join(process.cwd(), ".data");
 }

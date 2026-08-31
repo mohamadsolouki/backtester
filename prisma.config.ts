@@ -9,7 +9,7 @@ function cliDatabaseUrl() {
     return `file:${join(process.env.TRADEOS_DATA_DIR, "tradeos.db")}`;
   }
   if (process.platform === "win32" && process.env.APPDATA) {
-    return `file:${join(process.env.APPDATA, "TradeOS", "tradeos.db")}`;
+    return `file:${join(process.env.APPDATA, "Trade OS", "tradeos.db")}`;
   }
   return `file:${join(process.cwd(), ".data", "tradeos.db")}`;
 }

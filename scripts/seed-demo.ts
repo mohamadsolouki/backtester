@@ -1,9 +1,10 @@
-import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { hash } from "bcryptjs";
+import { serializeList } from "../src/lib/playbook-serde";
+import { databaseFile } from "../src/lib/data-dir";
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const adapter = new PrismaBetterSqlite3({ url: `file:${databaseFile()}` });
 const prisma = new PrismaClient({ adapter });
 
 const DEMO_EMAIL = "demo@playbookos.app";
@@ -28,8 +29,8 @@ async function main() {
       name: "Momentum Break",
       context: "Trend alignment with breakout after compression.",
       active: true,
-      validConditions: ["Price above 20 EMA", "Strong momentum, ATR > 1.2x 20", "Relative strength greater than market"],
-      invalidConditions: ["Price below 50 EMA", "Within prior day's value area", "News within 30 minutes"],
+      validConditionsJson: serializeList(["Price above 20 EMA", "Strong momentum, ATR > 1.2x 20", "Relative strength greater than market"]),
+      invalidConditionsJson: serializeList(["Price below 50 EMA", "Within prior day's value area", "News within 30 minutes"]),
       entryLogic: "E1: Break of high + close above\nE2: Pullback to 20 EMA + hold\nE3: New high + momentum expansion",
       exitLogic: "Scale at 1R / 2R\nTrail below 20 EMA\nTime exit if no follow-through by EOD",
     },
@@ -41,8 +42,8 @@ async function main() {
       name: "Bull Flag",
       context: "Impulse leg, controlled pullback, then continuation trigger.",
       active: true,
-      validConditions: ["Impulse leg is clean", "Pullback holds above midpoint", "Volume dries up on pullback"],
-      invalidConditions: ["Flag retraces more than 70%", "Entry is far from EMA", "Market internals diverge"],
+      validConditionsJson: serializeList(["Impulse leg is clean", "Pullback holds above midpoint", "Volume dries up on pullback"]),
+      invalidConditionsJson: serializeList(["Flag retraces more than 70%", "Entry is far from EMA", "Market internals diverge"]),
       entryLogic: "E1: Break flag high\nE2: Retest holds\nE3: Add only after new high",
       exitLogic: "Partial at measured move\nScratch under flag low\nNo add after failed breakout",
     },
