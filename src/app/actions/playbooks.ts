@@ -1,17 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { serializeList, toPlaybook, toPlaybooks } from "@/lib/playbook-serde";
-
-async function requireUser() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  return session.user.id;
-}
+import { requireUser } from "@/lib/current-user";
 
 const playbookSchema = z.object({
   name: z.string().min(1),

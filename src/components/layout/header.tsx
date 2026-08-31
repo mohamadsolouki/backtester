@@ -1,11 +1,10 @@
 "use client";
 
-import { signOut } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
 import { format } from "date-fns";
-import { Bell, LogOut, Moon, PanelLeftClose, Sun } from "lucide-react";
+import { Bell, Moon, PanelLeftClose, Sun } from "lucide-react";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { updateUserSettings } from "@/app/actions/settings";
@@ -167,14 +166,6 @@ export function Header({
         <Moon className="block h-4 w-4 dark:hidden" />
       </button>
       <Bell className="h-5 w-5 shrink-0 text-white/72" />
-      <button
-        onClick={() => signOut({ callbackUrl: "/login" })}
-        className="rounded-full border border-white/12 p-2 text-white/74 transition-colors hover:border-white/24 hover:bg-white/8"
-        aria-label={t("Sign out")}
-        title={t("Sign out")}
-      >
-        <LogOut className="h-4 w-4" />
-      </button>
       <div className="num flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--teal-dark)]/50 bg-[var(--teal-dark)]/12 text-[13px] font-semibold text-[var(--teal-dark)]">
         {initials}
       </div>

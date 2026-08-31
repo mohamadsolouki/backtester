@@ -1,11 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ContextEngineView } from "@/components/modules/context-engine";
+import { requireUser } from "@/lib/current-user";
 
 export default async function ContextEnginePage() {
-  const session = await getServerSession(authOptions);
-  const userId = session!.user!.id;
+  const userId = await requireUser();
 
   const opportunities = await prisma.opportunity.findMany({
     where: { userId },

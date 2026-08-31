@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeEquityCurve } from "@/lib/utils";
 import { DashboardView } from "@/components/modules/dashboard";
@@ -10,14 +8,14 @@ import {
 } from "@/lib/date-range";
 import type { SessionName as DbSessionName } from "@prisma/client";
 import { getUserSettings } from "@/app/actions/settings";
+import { requireUser } from "@/lib/current-user";
 
 export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: Promise<DateRangeSearchParams>;
 }) {
-  const session = await getServerSession(authOptions);
-  const userId = session!.user!.id;
+  const userId = await requireUser();
   const { range, sessions } = parseDateRangeSearchParams(await searchParams);
   const sessionDbValues = sessionsToDbValues(sessions) as DbSessionName[];
 

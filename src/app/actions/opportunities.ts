@@ -1,18 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { SessionName as DbSessionName, SkipReason } from "@prisma/client";
 import { z } from "zod";
 import { getContextTagDefinitions } from "@/app/actions/vocab";
-
-async function requireUser() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  return session.user.id;
-}
+import { requireUser } from "@/lib/current-user";
 
 const createSchema = z.object({
   ticker: z.string().min(1).max(20),

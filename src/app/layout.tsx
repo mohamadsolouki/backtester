@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Geist_Mono, Noto_Sans, Vazirmatn } from "next/font/google";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AuthSessionProvider } from "@/components/layout/session-provider";
+import { requireUser } from "@/lib/current-user";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { I18nProvider } from "@/components/layout/i18n-provider";
 import {
@@ -40,17 +38,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getServerSession(authOptions);
+  const userId = await requireUser();
   const cookieStore = await cookies();
   const cookieLocale = cookieStore.get(localeCookieName)?.value;
   const locale = isLocale(cookieLocale) ? cookieLocale : defaultLocale;
   const dir = getLocaleDirection(locale);
-  const settings = session?.user?.id
-    ? await prisma.userSettings.findUnique({
-        where: { userId: session.user.id },
-        select: { theme: true },
-      })
-    : null;
+  const settings = await prisma.userSettings.findUnique({
+    where: { userId },
+    select: { theme: true },
+  });
 
   return (
     <html
@@ -65,7 +61,7 @@ export default async function RootLayout({
       >
         <ThemeProvider defaultTheme={settings?.theme ?? "light"}>
           <I18nProvider initialLocale={locale}>
-            <AuthSessionProvider>{children}</AuthSessionProvider>
+            {children}
           </I18nProvider>
         </ThemeProvider>
       </body>

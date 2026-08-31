@@ -1,21 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ignoringDuplicates } from "@/lib/db-utils";
 import type { SessionName as DbSessionName } from "@prisma/client";
 import { z } from "zod";
 import { getContextTagDefinitions } from "@/app/actions/vocab";
+import { requireUser } from "@/lib/current-user";
 
 /** Contrarian context tags count against confirmation; everything else counts for it. */
 const NEGATIVE_WEIGHT_TAGS = new Set(["Trading Range"]);
-
-async function requireUser() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  return session.user.id;
-}
 
 const createTradeSchema = z.object({
   ticker: z.string().min(1).max(20),
@@ -158,14 +152,15 @@ export async function ensureTradeContextTags(tradeId: string) {
   const tagDefinitions = await getContextTagDefinitions();
   if (tagDefinitions.length === 0) return [];
 
-  await prisma.tradeContextTag.createMany({
-    data: tagDefinitions.map((tag) => ({
-      tradeId,
-      name: tag.name,
-      weight: NEGATIVE_WEIGHT_TAGS.has(tag.name) ? -1 : 1,
-    })),
-    skipDuplicates: true,
-  });
+  await ignoringDuplicates(() =>
+    prisma.tradeContextTag.createMany({
+      data: tagDefinitions.map((tag) => ({
+        tradeId,
+        name: tag.name,
+        weight: NEGATIVE_WEIGHT_TAGS.has(tag.name) ? -1 : 1,
+      })),
+    }),
+  );
 
   return prisma.tradeContextTag.findMany({
     where: { tradeId },
