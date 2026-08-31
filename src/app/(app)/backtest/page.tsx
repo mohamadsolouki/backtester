@@ -1,11 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { BacktestView } from "@/components/modules/backtest";
+import { requireUser } from "@/lib/current-user";
 
 export default async function BacktestPage() {
-  const session = await getServerSession(authOptions);
-  const userId = session!.user!.id;
+  const userId = await requireUser();
 
   const trades = await prisma.trade.findMany({
     where: { userId, status: "CLOSED" },

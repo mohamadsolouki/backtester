@@ -1,16 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-
-async function requireUser() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  return session.user.id;
-}
+import { serializeList, toPlaybook, toPlaybooks } from "@/lib/playbook-serde";
+import { requireUser } from "@/lib/current-user";
 
 const playbookSchema = z.object({
   name: z.string().min(1),
@@ -25,11 +19,12 @@ const playbookSchema = z.object({
 
 export async function getPlaybooks() {
   const userId = await requireUser();
-  return prisma.playbookSetup.findMany({
+  const rows = await prisma.playbookSetup.findMany({
     where: { userId },
     include: { screenshots: true },
     orderBy: { createdAt: "desc" },
   });
+  return toPlaybooks(rows);
 }
 
 export async function createPlaybook(input: z.input<typeof playbookSchema>) {
@@ -41,8 +36,8 @@ export async function createPlaybook(input: z.input<typeof playbookSchema>) {
       userId,
       name: data.name,
       context: data.context,
-      validConditions: data.validConditions,
-      invalidConditions: data.invalidConditions,
+      validConditionsJson: serializeList(data.validConditions),
+      invalidConditionsJson: serializeList(data.invalidConditions),
       entryLogic: data.entryLogic,
       exitLogic: data.exitLogic,
       notes: data.notes,
@@ -51,7 +46,7 @@ export async function createPlaybook(input: z.input<typeof playbookSchema>) {
   });
 
   revalidatePath("/playbook");
-  return playbook;
+  return toPlaybook(playbook);
 }
 
 export async function updatePlaybook(id: string, input: Partial<z.infer<typeof playbookSchema>>) {
@@ -64,8 +59,12 @@ export async function updatePlaybook(id: string, input: Partial<z.infer<typeof p
     data: {
       ...(input.name ? { name: input.name } : {}),
       ...(input.context ? { context: input.context } : {}),
-      ...(input.validConditions ? { validConditions: input.validConditions } : {}),
-      ...(input.invalidConditions ? { invalidConditions: input.invalidConditions } : {}),
+      ...(input.validConditions
+        ? { validConditionsJson: serializeList(input.validConditions) }
+        : {}),
+      ...(input.invalidConditions
+        ? { invalidConditionsJson: serializeList(input.invalidConditions) }
+        : {}),
       ...(input.entryLogic ? { entryLogic: input.entryLogic } : {}),
       ...(input.exitLogic ? { exitLogic: input.exitLogic } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
@@ -74,7 +73,7 @@ export async function updatePlaybook(id: string, input: Partial<z.infer<typeof p
   });
 
   revalidatePath("/playbook");
-  return playbook;
+  return toPlaybook(playbook);
 }
 
 export async function deletePlaybook(id: string) {

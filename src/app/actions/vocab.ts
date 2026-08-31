@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ignoringDuplicates } from "@/lib/db-utils";
 import { contextTagNames, defaultTickers } from "@/lib/domain";
+import { requireUser } from "@/lib/current-user";
 
 const RULE_BREAK_DEFAULTS = [
   "Moved Stop",
@@ -18,12 +18,6 @@ const RULE_BREAK_DEFAULTS = [
   "Held Past Target",
 ];
 
-async function requireUser() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  return session.user.id;
-}
-
 function normalize(name: string) {
   return name.trim();
 }
@@ -32,10 +26,11 @@ export async function getContextTagDefinitions() {
   const userId = await requireUser();
   const existing = await prisma.contextTagDefinition.count({ where: { userId } });
   if (existing === 0) {
-    await prisma.contextTagDefinition.createMany({
-      data: contextTagNames.map((name, i) => ({ userId, name, sortOrder: i })),
-      skipDuplicates: true,
-    });
+    await ignoringDuplicates(() =>
+      prisma.contextTagDefinition.createMany({
+        data: contextTagNames.map((name, i) => ({ userId, name, sortOrder: i })),
+      }),
+    );
   }
   return prisma.contextTagDefinition.findMany({
     where: { userId, active: true },
@@ -64,10 +59,11 @@ export async function getRuleBreakDefinitions() {
   const userId = await requireUser();
   const existing = await prisma.ruleBreakDefinition.count({ where: { userId } });
   if (existing === 0) {
-    await prisma.ruleBreakDefinition.createMany({
-      data: RULE_BREAK_DEFAULTS.map((name, i) => ({ userId, name, sortOrder: i })),
-      skipDuplicates: true,
-    });
+    await ignoringDuplicates(() =>
+      prisma.ruleBreakDefinition.createMany({
+        data: RULE_BREAK_DEFAULTS.map((name, i) => ({ userId, name, sortOrder: i })),
+      }),
+    );
   }
   return prisma.ruleBreakDefinition.findMany({
     where: { userId, active: true },

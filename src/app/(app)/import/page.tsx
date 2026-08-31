@@ -1,12 +1,10 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getTradingAccounts } from "@/app/actions/accounts";
 import { ImportView } from "@/components/modules/import-view";
+import { requireUser } from "@/lib/current-user";
 
 export default async function ImportPage() {
-  const session = await getServerSession(authOptions);
-  const userId = session!.user!.id;
+  const userId = await requireUser();
 
   const [batches, accounts] = await Promise.all([
     prisma.importBatch.findMany({

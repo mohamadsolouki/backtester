@@ -46,3 +46,12 @@ next-env.d.ts
 .env*
 
 .claude/
+
+# desktop build output (electron-builder)
+/release/
+
+# local database used when TRADEOS_DATA_DIR is unset (dev fallback)
+/.data/
+*.db
+*.db-shm
+*.db-wal

@@ -1,11 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SopView } from "@/components/modules/sop";
+import { requireUser } from "@/lib/current-user";
 
 export default async function SopPage() {
-  const session = await getServerSession(authOptions);
-  const userId = session!.user!.id;
+  const userId = await requireUser();
 
   const documents = await prisma.sOPDocument.findMany({
     where: { userId, active: true },
