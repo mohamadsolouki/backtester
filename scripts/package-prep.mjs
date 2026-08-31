@@ -8,7 +8,7 @@
  *     needed - but the folder must actually be present in the traced output.
  */
 
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,5 +53,24 @@ if (!existsSync(source)) {
 mkdirSync(dirname(target), { recursive: true });
 cpSync(source, target);
 console.log(`package-prep: ensured better-sqlite3 prebuild ${prebuild}`);
+
+// 3. build-time env files. `next build` copies .env into the standalone
+// output; shipping it would hand every user whatever credentials the build
+// machine happened to have.
+for (const name of [".env", ".env.local", ".env.production"]) {
+  const stray = join(standalone, name);
+  if (existsSync(stray)) {
+    rmSync(stray);
+    console.log(`package-prep: removed ${name} from the bundle`);
+  }
+}
+
+// 4. the server cannot start without its traced dependencies
+if (!existsSync(join(standalone, "node_modules", "next"))) {
+  fail(
+    "standalone/node_modules/next is missing - once installed the server " +
+      "would fail to resolve `next` and the app would exit on launch",
+  );
+}
 
 console.log("package-prep: standalone bundle ready");

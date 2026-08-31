@@ -1,305 +1,49 @@
 "use strict";
 
-const { app, BrowserWindow, shell, dialog } = require("electron");
-const { fork } = require("node:child_process");
-const { mkdirSync, existsSync, appendFileSync } = require("node:fs");
-const { join } = require("node:path");
-const net = require("node:net");
-const http = require("node:http");
-
-const { runMigrations } = require("./migrate");
-
-const isDev = !app.isPackaged;
-
 /**
- * A packaged Windows app has no console, so anything that goes wrong at boot
- * is invisible without this. The log lives next to the user's data so it can
- * be attached to a support request.
+ * Crash-first entry point.
+ *
+ * A packaged Windows app has no console and no stderr anyone will ever see, so
+ * a failure while the main module is still loading - a missing dependency, a
+ * bad path, a native module that will not bind - is completely silent: the
+ * process exits and the user sees a window that never appears.
+ *
+ * This file therefore does the minimum possible work before it can write to
+ * disk, then loads the real main process inside a try/catch. It must stay
+ * dependency-free and boring; anything clever here is invisible when it fails.
  */
-let logFile = null;
 
-function log(...parts) {
-  const line = `[${new Date().toISOString()}] ${parts.join(" ")}`;
-  if (isDev) console.log(line);
-  if (!logFile) return;
-  try {
-    appendFileSync(logFile, `${line}
-`);
-  } catch {
-    // logging must never be the reason the app fails to start
-  }
-}
+const { appendFileSync, mkdirSync } = require("node:fs");
+const { join } = require("node:path");
+const os = require("node:os");
 
-function initLogging(dataDir) {
-  const dir = join(dataDir, "logs");
+function bootLogPath() {
+  const base = process.env.APPDATA || os.tmpdir();
+  const dir = join(base, "Trade OS", "logs");
   mkdirSync(dir, { recursive: true });
-  logFile = join(dir, "main.log");
-  log("---- Trade OS starting ----");
-  log("packaged:", String(app.isPackaged), "electron:", process.versions.electron);
-  log("dataDir:", dataDir);
-  log("resourcesPath:", process.resourcesPath || "(none)");
+  return join(dir, "boot.log");
 }
 
-let serverProcess = null;
-let mainWindow = null;
-let syncTimer = null;
-
-// The app owns the schedule; the server owns the database. Polling the local
-// route keeps both concerns where they belong, and a failed pass never takes
-// the window down with it.
-const SYNC_INTERVAL_MS = 60_000;
-
-function startSyncLoop(port) {
-  const runOnce = () => {
-    const req = http.request(
-      {
-        host: "127.0.0.1",
-        port,
-        path: "/api/sync/mt",
-        method: "POST",
-        timeout: 120_000,
-      },
-      (res) => {
-        let body = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk) => {
-          body += chunk;
-        });
-        res.on("end", () => {
-          try {
-            const result = JSON.parse(body);
-            if (result.skipped) return;
-            if (result.ok) {
-              if (result.imported || result.updated) {
-                log(
-                  "sync:",
-                  `${result.imported} new,`,
-                  `${result.updated} updated`,
-                  result.accountName ? `(${result.accountName})` : "",
-                );
-              }
-            } else if (result.error && result.error !== "Sync is turned off.") {
-              log("sync failed:", result.error);
-            }
-          } catch {
-            log("sync: unreadable response");
-          }
-        });
-      },
-    );
-    req.on("error", (error) => log("sync request failed:", error.message));
-    req.on("timeout", () => req.destroy());
-    req.end();
-  };
-
-  // A first pass right away so a freshly opened app is current, then steady.
-  runOnce();
-  syncTimer = setInterval(runOnce, SYNC_INTERVAL_MS);
-}
-
-/** Resource paths differ between `npm run dev` and the packaged asar. */
-function resolvePaths() {
-  const root = isDev
-    ? join(__dirname, "..")
-    : process.resourcesPath;
-
-  return {
-    server: isDev
-      ? join(root, ".next", "standalone", "server.js")
-      : join(root, "standalone", "server.js"),
-    migrations: isDev
-      ? join(root, "prisma", "migrations")
-      : join(root, "migrations"),
-  };
-}
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
-function waitForServer(port, timeoutMs = 45000) {
-  const deadline = Date.now() + timeoutMs;
-
-  return new Promise((resolve, reject) => {
-    const attempt = () => {
-      const req = http.get(
-        { host: "127.0.0.1", port, path: "/", timeout: 2000 },
-        (res) => {
-          res.resume();
-          resolve();
-        },
-      );
-      req.on("error", retry);
-      req.on("timeout", () => {
-        req.destroy();
-        retry();
-      });
-    };
-
-    const retry = () => {
-      if (Date.now() > deadline) {
-        reject(new Error("The app server did not start in time."));
-        return;
-      }
-      setTimeout(attempt, 250);
-    };
-
-    attempt();
-  });
-}
-
-async function startServer(dataDir) {
-  const paths = resolvePaths();
-  log("server bundle:", paths.server, existsSync(paths.server) ? "(found)" : "(MISSING)");
-  if (!existsSync(paths.server)) {
-    throw new Error(
-      `Server bundle missing at ${paths.server}. Run "npm run build" first.`,
-    );
-  }
-
-  const port = await freePort();
-
-  serverProcess = fork(paths.server, [], {
-    // fork() from Electron runs the child as plain Node (ELECTRON_RUN_AS_NODE),
-    // so native modules must be built against Electron's ABI - electron-builder
-    // handles that rebuild at package time.
-    env: {
-      ...process.env,
-      NODE_ENV: "production",
-      PORT: String(port),
-      HOSTNAME: "127.0.0.1",
-      TRADEOS_DATA_DIR: dataDir,
-    },
-    stdio: ["ignore", "pipe", "pipe", "ipc"],
-  });
-
-  serverProcess.stdout?.on("data", (d) => log("[server]", String(d).trimEnd()));
-  serverProcess.stderr?.on("data", (d) => log("[server:err]", String(d).trimEnd()));
-  serverProcess.on("exit", (code) => {
-    log("server process exited with code", String(code));
-    serverProcess = null;
-    if (code !== 0 && !app.isQuiting) {
-      dialog.showErrorBox(
-        "Trade OS stopped",
-        `The app server exited unexpectedly (code ${code}). Restart Trade OS to continue.`,
-      );
-      app.quit();
-    }
-  });
-
-  log("waiting for server on port", String(port));
-  await waitForServer(port);
-  log("server ready on port", String(port));
-  return port;
-}
-
-function createWindow(port) {
-  mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1024,
-    minHeight: 700,
-    show: false,
-    backgroundColor: "#f3f1ea",
-    title: "Trade OS",
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-    },
-  });
-
-  mainWindow.once("ready-to-show", () => mainWindow.show());
-  mainWindow.loadURL(`http://127.0.0.1:${port}`);
-
-  // Anything not served by the local app opens in the real browser.
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: "deny" };
-  });
-  mainWindow.on("closed", () => {
-    mainWindow = null;
-  });
-}
-
-async function boot() {
-  const dataDir = app.getPath("userData");
-
+function record(message) {
   try {
-    const Database = require("better-sqlite3");
-    const paths = resolvePaths();
-    const applied = runMigrations(
-      Database,
-      join(dataDir, "tradeos.db"),
-      paths.migrations,
+    appendFileSync(
+      bootLogPath(),
+      `[${new Date().toISOString()}] ${message}${os.EOL}`,
     );
-    if (applied.length) {
-      console.log(`Applied ${applied.length} migration(s):`, applied.join(", "));
-    }
-  } catch (error) {
-    dialog.showErrorBox(
-      "Database could not be prepared",
-      `Trade OS could not set up its database.\n\n${error.message}`,
-    );
-    app.quit();
-    return;
-  }
-
-  try {
-    const port = await startServer(dataDir);
-    createWindow(port);
-    startSyncLoop(port);
-  } catch (error) {
-    log("STARTUP FAILED:", error.stack || error.message);
-    dialog.showErrorBox(
-      "Trade OS could not start",
-      `${error.message}
-
-Details: ${join(dataDir, "logs", "main.log")}`,
-    );
-    app.quit();
+  } catch {
+    // Logging must never be the reason the app fails to start.
   }
 }
 
-process.on("uncaughtException", (error) => {
-  log("UNCAUGHT:", error.stack || error.message);
-  try {
-    dialog.showErrorBox("Trade OS crashed", error.message);
-  } catch {}
-  app.exit(1);
-});
+record(
+  `main entered - electron ${process.versions.electron} node ${process.versions.node} resources ${process.resourcesPath || "(none)"}`,
+);
 
-initLogging(app.getPath("userData"));
-
-// One window, one server, one database file.
-const gotLock = app.requestSingleInstanceLock();
-log("single instance lock:", gotLock ? "acquired" : "DENIED - another instance owns it");
-
-if (!gotLock) {
-  app.quit();
-} else {
-  app.on("second-instance", () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-    }
-  });
-
-  app.whenReady().then(boot);
+try {
+  require("./app-main.js");
+  record("app-main loaded");
+} catch (error) {
+  record(`FATAL while loading app-main: ${(error && error.stack) || error}`);
+  // Rethrow so Electron still surfaces its own dialog; the log is for us.
+  throw error;
 }
-
-app.on("window-all-closed", () => {
-  app.quit();
-});
-
-app.on("before-quit", () => {
-  app.isQuiting = true;
-  if (syncTimer) clearInterval(syncTimer);
-  serverProcess?.kill();
-});

@@ -23,9 +23,13 @@ files:
 asarUnpack:
   - node_modules/better-sqlite3/prebuilds/**
 
+# The Next standalone server is copied by scripts/after-pack.js instead of
+# being listed here: electron-builder will not carry a directory named
+# node_modules through extraResources under any filter, which silently ships
+# a server that cannot resolve `next`.
+afterPack: scripts/after-pack.js
+
 extraResources:
-  - from: .next/standalone
-    to: standalone
   - from: prisma/migrations
     to: migrations
 
@@ -42,7 +46,11 @@ win:
 
 nsis:
   oneClick: false
+  # Install into the user's own profile. A per-machine install needs admin
+  # rights, which makes "download and run it" fail on a locked-down machine
+  # and blocks silent upgrades; nothing here needs to write outside the user.
   perMachine: false
+  allowElevation: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
