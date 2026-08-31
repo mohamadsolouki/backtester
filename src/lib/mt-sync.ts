@@ -7,6 +7,7 @@ import {
   type McpHistoryPosition,
   type McpTimeInfo,
 } from "@/lib/mt-mcp";
+import { readEaCosts, excursionToR } from "@/lib/mt-ea-costs";
 import {
   brokerOffsetMinutes,
   deriveTicker,
@@ -90,6 +91,8 @@ export async function syncMetaTrader(userId: string): Promise<SyncResult> {
 
     const entryDeals = await loadEntryDeals(client, from, to, offsetMin);
     const symbolMap = await loadSymbolMap(tradingAccount.id);
+    // Optional enrichment from the companion EA; empty when it is not installed.
+    const eaCosts = readEaCosts();
 
     let imported = 0;
     let updated = 0;
@@ -119,8 +122,27 @@ export async function syncMetaTrader(userId: string): Promise<SyncResult> {
       // The position's own stop is its *final* value; the opening deal carries
       // what was actually risked.
       const initialStop = deal?.stop_loss || normalized.stopPrice;
-      const commission = deal?.commission ?? 0;
-      const swap = deal?.swap ?? 0;
+
+      // The MCP history tools expose no commission or swap at all, so without
+      // the EA these stay 0 and pnl is the broker's gross figure.
+      const ea = eaCosts.get(normalized.externalId);
+      const commission = ea ? ea.commission : (deal?.commission ?? 0);
+      const swap = ea ? ea.swap + ea.fee : (deal?.swap ?? 0);
+
+      // MAE/MFE are only written when the EA actually watched the position.
+      // Writing 0 for an untracked trade would claim it never moved against
+      // the entry, and would overwrite anything measured by hand.
+      const excursions =
+        ea && ea.excursionTracked
+          ? {
+              mae: excursionToR(ea.adversePrice, normalized.entryPrice, initialStop),
+              mfe: excursionToR(
+                ea.favourablePrice,
+                normalized.entryPrice,
+                initialStop,
+              ),
+            }
+          : null;
 
       // Broker-owned columns only. Adding a journal field here would let sync
       // overwrite the user's own work on the next pass.
@@ -148,6 +170,8 @@ export async function syncMetaTrader(userId: string): Promise<SyncResult> {
           initialStop,
           normalized.direction,
         ),
+        ...(excursions && excursions.mae !== null ? { mae: excursions.mae } : {}),
+        ...(excursions && excursions.mfe !== null ? { mfe: excursions.mfe } : {}),
         openedAt: normalized.openedAt,
         closedAt: normalized.closedAt,
         openedAtRaw: normalized.openedAtRaw,

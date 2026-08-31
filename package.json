@@ -20,7 +20,8 @@
     "electron": "electron .",
     "package:prep": "node scripts/package-prep.mjs",
     "dist": "npm run build && npm run package:prep && electron-builder --win",
-    "dist:dir": "npm run build && npm run package:prep && electron-builder --win --dir"
+    "dist:dir": "npm run build && npm run package:prep && electron-builder --win --dir",
+    "icon": "node scripts/make-icon.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
