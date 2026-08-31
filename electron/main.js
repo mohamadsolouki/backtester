@@ -2,8 +2,7 @@
 
 const { app, BrowserWindow, shell, dialog } = require("electron");
 const { fork } = require("node:child_process");
-const { randomBytes } = require("node:crypto");
-const { mkdirSync, existsSync, readFileSync, writeFileSync } = require("node:fs");
+const { mkdirSync, existsSync, appendFileSync } = require("node:fs");
 const { join } = require("node:path");
 const net = require("node:net");
 const http = require("node:http");
@@ -11,6 +10,35 @@ const http = require("node:http");
 const { runMigrations } = require("./migrate");
 
 const isDev = !app.isPackaged;
+
+/**
+ * A packaged Windows app has no console, so anything that goes wrong at boot
+ * is invisible without this. The log lives next to the user's data so it can
+ * be attached to a support request.
+ */
+let logFile = null;
+
+function log(...parts) {
+  const line = `[${new Date().toISOString()}] ${parts.join(" ")}`;
+  if (isDev) console.log(line);
+  if (!logFile) return;
+  try {
+    appendFileSync(logFile, `${line}
+`);
+  } catch {
+    // logging must never be the reason the app fails to start
+  }
+}
+
+function initLogging(dataDir) {
+  const dir = join(dataDir, "logs");
+  mkdirSync(dir, { recursive: true });
+  logFile = join(dir, "main.log");
+  log("---- Trade OS starting ----");
+  log("packaged:", String(app.isPackaged), "electron:", process.versions.electron);
+  log("dataDir:", dataDir);
+  log("resourcesPath:", process.resourcesPath || "(none)");
+}
 
 let serverProcess = null;
 let mainWindow = null;
@@ -40,18 +68,6 @@ function freePort() {
       srv.close(() => resolve(port));
     });
   });
-}
-
-/**
- * NextAuth needs a stable secret. Generating one per launch would invalidate
- * the session cookie on every restart, so it is persisted alongside the data.
- */
-function authSecret(dataDir) {
-  const file = join(dataDir, "auth.secret");
-  if (existsSync(file)) return readFileSync(file, "utf8").trim();
-  const secret = randomBytes(32).toString("hex");
-  writeFileSync(file, secret, { mode: 0o600 });
-  return secret;
 }
 
 function waitForServer(port, timeoutMs = 45000) {
@@ -87,6 +103,7 @@ function waitForServer(port, timeoutMs = 45000) {
 
 async function startServer(dataDir) {
   const paths = resolvePaths();
+  log("server bundle:", paths.server, existsSync(paths.server) ? "(found)" : "(MISSING)");
   if (!existsSync(paths.server)) {
     throw new Error(
       `Server bundle missing at ${paths.server}. Run "npm run build" first.`,
@@ -105,15 +122,14 @@ async function startServer(dataDir) {
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
       TRADEOS_DATA_DIR: dataDir,
-      NEXTAUTH_URL: `http://127.0.0.1:${port}`,
-      NEXTAUTH_SECRET: authSecret(dataDir),
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
 
-  serverProcess.stdout?.on("data", (d) => process.stdout.write(`[server] ${d}`));
-  serverProcess.stderr?.on("data", (d) => process.stderr.write(`[server] ${d}`));
+  serverProcess.stdout?.on("data", (d) => log("[server]", String(d).trimEnd()));
+  serverProcess.stderr?.on("data", (d) => log("[server:err]", String(d).trimEnd()));
   serverProcess.on("exit", (code) => {
+    log("server process exited with code", String(code));
     serverProcess = null;
     if (code !== 0 && !app.isQuiting) {
       dialog.showErrorBox(
@@ -124,7 +140,9 @@ async function startServer(dataDir) {
     }
   });
 
+  log("waiting for server on port", String(port));
   await waitForServer(port);
+  log("server ready on port", String(port));
   return port;
 }
 
@@ -158,7 +176,6 @@ function createWindow(port) {
 
 async function boot() {
   const dataDir = app.getPath("userData");
-  mkdirSync(dataDir, { recursive: true });
 
   try {
     const Database = require("better-sqlite3");
@@ -184,13 +201,32 @@ async function boot() {
     const port = await startServer(dataDir);
     createWindow(port);
   } catch (error) {
-    dialog.showErrorBox("Trade OS could not start", error.message);
+    log("STARTUP FAILED:", error.stack || error.message);
+    dialog.showErrorBox(
+      "Trade OS could not start",
+      `${error.message}
+
+Details: ${join(dataDir, "logs", "main.log")}`,
+    );
     app.quit();
   }
 }
 
+process.on("uncaughtException", (error) => {
+  log("UNCAUGHT:", error.stack || error.message);
+  try {
+    dialog.showErrorBox("Trade OS crashed", error.message);
+  } catch {}
+  app.exit(1);
+});
+
+initLogging(app.getPath("userData"));
+
 // One window, one server, one database file.
-if (!app.requestSingleInstanceLock()) {
+const gotLock = app.requestSingleInstanceLock();
+log("single instance lock:", gotLock ? "acquired" : "DENIED - another instance owns it");
+
+if (!gotLock) {
   app.quit();
 } else {
   app.on("second-instance", () => {

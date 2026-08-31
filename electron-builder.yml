@@ -1,0 +1,51 @@
+appId: app.tradeos.desktop
+productName: Trade OS
+copyright: Copyright (c) 2026 Mohamad Solouki
+
+directories:
+  output: release
+  buildResources: build
+
+# The asar carries only the Electron shell. The Next server and the migration
+# SQL ship as plain resources so the server can be forked as a real file and
+# the migrator can read the .sql files off disk.
+#
+# Restricting `files` matters for size: without it electron-builder packs the
+# whole production dependency tree into the asar, duplicating what already
+# ships inside .next/standalone (472MB asar -> 1MB, installer 263MB -> 135MB).
+files:
+  - electron/**
+  - package.json
+  - "!node_modules/**"
+  - node_modules/better-sqlite3/**
+
+# Native bindings cannot be loaded from inside an asar archive.
+asarUnpack:
+  - node_modules/better-sqlite3/prebuilds/**
+
+extraResources:
+  - from: .next/standalone
+    to: standalone
+  - from: prisma/migrations
+    to: migrations
+
+# better-sqlite3 v13 ships N-API prebuilds, which are ABI-stable across Node
+# and Electron, so nothing needs rebuilding at package time. (Verified: the
+# prebuild loads under Electron's runtime unmodified.)
+npmRebuild: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Trade OS
+  # User data lives in %APPDATA%\Trade OS and must survive uninstall/reinstall.
+  deleteAppDataOnUninstall: false
