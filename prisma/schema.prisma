@@ -490,6 +490,13 @@ model UserSettings {
   theme          String   @default("light")
   onboardingSeen Boolean  @default(false)
   webhookToken   String?  @unique
+
+  // --- MetaTrader 5 MCP terminal bridge (one terminal per install)
+  mtMcpUrl         String  @default("http://127.0.0.1:22346/mcp")
+  mtMcpToken       String?
+  mtSyncEnabled    Boolean @default(false)
+  mtSyncIntervalSec Int    @default(60)
+  mtBackfillDays   Int     @default(365)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

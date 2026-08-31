@@ -42,6 +42,60 @@ function initLogging(dataDir) {
 
 let serverProcess = null;
 let mainWindow = null;
+let syncTimer = null;
+
+// The app owns the schedule; the server owns the database. Polling the local
+// route keeps both concerns where they belong, and a failed pass never takes
+// the window down with it.
+const SYNC_INTERVAL_MS = 60_000;
+
+function startSyncLoop(port) {
+  const runOnce = () => {
+    const req = http.request(
+      {
+        host: "127.0.0.1",
+        port,
+        path: "/api/sync/mt",
+        method: "POST",
+        timeout: 120_000,
+      },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => {
+          body += chunk;
+        });
+        res.on("end", () => {
+          try {
+            const result = JSON.parse(body);
+            if (result.skipped) return;
+            if (result.ok) {
+              if (result.imported || result.updated) {
+                log(
+                  "sync:",
+                  `${result.imported} new,`,
+                  `${result.updated} updated`,
+                  result.accountName ? `(${result.accountName})` : "",
+                );
+              }
+            } else if (result.error && result.error !== "Sync is turned off.") {
+              log("sync failed:", result.error);
+            }
+          } catch {
+            log("sync: unreadable response");
+          }
+        });
+      },
+    );
+    req.on("error", (error) => log("sync request failed:", error.message));
+    req.on("timeout", () => req.destroy());
+    req.end();
+  };
+
+  // A first pass right away so a freshly opened app is current, then steady.
+  runOnce();
+  syncTimer = setInterval(runOnce, SYNC_INTERVAL_MS);
+}
 
 /** Resource paths differ between `npm run dev` and the packaged asar. */
 function resolvePaths() {
@@ -200,6 +254,7 @@ async function boot() {
   try {
     const port = await startServer(dataDir);
     createWindow(port);
+    startSyncLoop(port);
   } catch (error) {
     log("STARTUP FAILED:", error.stack || error.message);
     dialog.showErrorBox(
@@ -245,5 +300,6 @@ app.on("window-all-closed", () => {
 
 app.on("before-quit", () => {
   app.isQuiting = true;
+  if (syncTimer) clearInterval(syncTimer);
   serverProcess?.kill();
 });
