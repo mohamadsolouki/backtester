@@ -95,29 +95,6 @@ export function ActionButton({
   );
 }
 
-export function PrimaryButton({
-  onClick,
-  children,
-  type,
-  disabled,
-}: {
-  onClick?: () => void;
-  children: ReactNode;
-  type?: "button" | "submit";
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type={type ?? "button"}
-      onClick={onClick}
-      disabled={disabled}
-      className="h-9 rounded-md bg-[var(--teal)] px-5 text-[12px] font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-all hover:bg-[var(--teal-dark)] active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100"
-    >
-      {children}
-    </button>
-  );
-}
-
 const PILL_STYLES: Record<string, string> = {
   TAKEN: "border-[var(--teal)]/35 bg-[var(--teal-soft)] text-[var(--teal-dark)]",
   Taken: "border-[var(--teal)]/35 bg-[var(--teal-soft)] text-[var(--teal-dark)]",
@@ -214,15 +191,6 @@ export function Segmented({
   );
 }
 
-export function KeyValue({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid grid-cols-[135px_1fr] text-[13px]">
-      <span className="text-[var(--muted)]">{label}</span>
-      <span className="num font-medium text-[var(--ink)]">{value}</span>
-    </div>
-  );
-}
-
 export function Checkbox({ checked }: { checked: boolean }) {
   return (
     <span
@@ -309,14 +277,5 @@ export function NumberField({
         className="num mt-1.5 h-9 w-full rounded-md border border-[var(--line)] bg-[var(--panel)] px-3 text-[var(--ink)] outline-none transition-colors focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal-soft)]"
       />
     </label>
-  );
-}
-
-export function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="flex items-center gap-1">
-      <span className={cn("h-2 w-2 rounded-full", color)} />
-      {label}
-    </span>
   );
 }

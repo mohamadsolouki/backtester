@@ -3,6 +3,7 @@ import { getDistinctPrimaryContexts, getDistinctSetupNames, getDistinctTickers }
 import { OpportunitiesView } from "@/components/modules/opportunities";
 import { parseDateRangeSearchParams, sessionsToDbValues, type DateRangeSearchParams } from "@/lib/date-range";
 import type { SessionName as DbSessionName } from "@prisma/client";
+import { serializable } from "@/lib/serialize";
 
 export default async function OpportunitiesPage({
   searchParams,
@@ -24,7 +25,7 @@ export default async function OpportunitiesPage({
 
   return (
     <OpportunitiesView
-      opportunities={JSON.parse(JSON.stringify(opportunities))}
+      opportunities={serializable(opportunities)}
       tickerOptions={tickers}
       setupOptions={setupNames}
       primaryContextOptions={primaryContexts}

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { BacktestView } from "@/components/modules/backtest";
 import { requireUser } from "@/lib/current-user";
+import { serializable } from "@/lib/serialize";
 
 export default async function BacktestPage() {
   const userId = await requireUser();
@@ -15,5 +16,5 @@ export default async function BacktestPage() {
     orderBy: [{ openedAt: "desc" }, { createdAt: "asc" }],
   });
 
-  return <BacktestView trades={JSON.parse(JSON.stringify(trades))} />;
+  return <BacktestView trades={serializable(trades)} />;
 }

@@ -3,6 +3,7 @@ import { getReports } from "@/app/actions/reports";
 import { ReportsView } from "@/components/modules/reports";
 import { parseDateRangeSearchParams, sessionsToDbValues, type DateRangeSearchParams } from "@/lib/date-range";
 import type { SessionName as DbSessionName } from "@prisma/client";
+import { serializable } from "@/lib/serialize";
 
 export default async function ReportsPage({
   searchParams,
@@ -23,8 +24,8 @@ export default async function ReportsPage({
 
   return (
     <ReportsView
-      trades={JSON.parse(JSON.stringify(trades))}
-      savedReports={JSON.parse(JSON.stringify(savedReports))}
+      trades={serializable(trades)}
+      savedReports={serializable(savedReports)}
     />
   );
 }

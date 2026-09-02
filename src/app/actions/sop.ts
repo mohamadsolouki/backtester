@@ -5,15 +5,6 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/lib/current-user";
 
-export async function getSopDocuments() {
-  const userId = await requireUser();
-  return prisma.sOPDocument.findMany({
-    where: { userId, active: true },
-    include: { versions: { orderBy: { publishedAt: "desc" }, take: 1 } },
-    orderBy: { createdAt: "desc" },
-  });
-}
-
 export async function createSopDocument(title: string, content: Record<string, unknown>) {
   const userId = await requireUser();
 
@@ -61,13 +52,4 @@ export async function publishSopVersion(sopId: string, content: Record<string, u
 
   revalidatePath("/sop");
   return version;
-}
-
-export async function deleteSopDocument(id: string) {
-  const userId = await requireUser();
-  await prisma.sOPDocument.update({
-    where: { id, userId },
-    data: { active: false },
-  });
-  revalidatePath("/sop");
 }

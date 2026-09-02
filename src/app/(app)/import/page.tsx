@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getTradingAccounts } from "@/app/actions/accounts";
 import { ImportView } from "@/components/modules/import-view";
 import { requireUser } from "@/lib/current-user";
+import { serializable } from "@/lib/serialize";
 
 export default async function ImportPage() {
   const userId = await requireUser();
@@ -17,7 +18,7 @@ export default async function ImportPage() {
 
   return (
     <ImportView
-      batches={JSON.parse(JSON.stringify(batches))}
+      batches={serializable(batches)}
       accountOptions={accounts.map((a) => ({ id: a.id, name: a.name }))}
     />
   );

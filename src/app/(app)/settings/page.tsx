@@ -4,6 +4,7 @@ import { getAccountsWithEquity } from "@/app/actions/accounts";
 import { getWebhookToken } from "@/app/actions/webhook";
 import { getMetaTraderSettings, getSymbolMaps } from "@/app/actions/metatrader";
 import { SettingsView } from "@/components/modules/settings";
+import { serializable } from "@/lib/serialize";
 
 export default async function SettingsPage() {
   const [
@@ -27,9 +28,9 @@ export default async function SettingsPage() {
   return (
     <SettingsView
       initialSettings={settings}
-      contextTags={JSON.parse(JSON.stringify(contextTags))}
-      ruleBreaks={JSON.parse(JSON.stringify(ruleBreaks))}
-      accounts={JSON.parse(JSON.stringify(accounts))}
+      contextTags={serializable(contextTags)}
+      ruleBreaks={serializable(ruleBreaks)}
+      accounts={serializable(accounts)}
       webhookToken={webhookToken}
       metaTrader={metaTrader}
       symbolMaps={symbolMaps}

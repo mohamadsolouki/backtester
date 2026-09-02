@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/current-user";
-import { syncMetaTrader, fetchOpenPositions } from "@/lib/mt-sync";
+import { syncMetaTrader } from "@/lib/mt-sync";
 import { MetaTraderMcp, McpError, type McpAccountInfo } from "@/lib/mt-mcp";
 import { brokerOffsetMinutes } from "@/lib/mt-normalize";
 import type { McpTimeInfo } from "@/lib/mt-mcp";
@@ -127,11 +127,6 @@ export async function syncMetaTraderNow() {
   revalidatePath("/settings");
   revalidatePath("/journal");
   return result;
-}
-
-export async function getLivePositions() {
-  const userId = await requireUser();
-  return fetchOpenPositions(userId);
 }
 
 /** Symbol mappings awaiting confirmation, so a bad guess is visible. */

@@ -9,6 +9,7 @@ import {
 import type { SessionName as DbSessionName } from "@prisma/client";
 import { getUserSettings } from "@/app/actions/settings";
 import { requireUser } from "@/lib/current-user";
+import { serializable } from "@/lib/serialize";
 
 export default async function DashboardPage({
   searchParams,
@@ -89,9 +90,9 @@ export default async function DashboardPage({
 
   return (
     <DashboardView
-      opportunities={JSON.parse(JSON.stringify(opportunities))}
-      trades={JSON.parse(JSON.stringify(trades))}
-      playbooks={JSON.parse(JSON.stringify(playbooks))}
+      opportunities={serializable(opportunities)}
+      trades={serializable(trades)}
+      playbooks={serializable(playbooks)}
       metrics={metrics}
       equityCurve={equityCurve}
       showOnboarding={!settings.onboardingSeen}

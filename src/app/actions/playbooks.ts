@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { serializeList, toPlaybook, toPlaybooks } from "@/lib/playbook-serde";
+import { serializeList, toPlaybook } from "@/lib/playbook-serde";
 import { requireUser } from "@/lib/current-user";
 
 const playbookSchema = z.object({
@@ -16,16 +16,6 @@ const playbookSchema = z.object({
   notes: z.string().optional(),
   active: z.boolean().default(true),
 });
-
-export async function getPlaybooks() {
-  const userId = await requireUser();
-  const rows = await prisma.playbookSetup.findMany({
-    where: { userId },
-    include: { screenshots: true },
-    orderBy: { createdAt: "desc" },
-  });
-  return toPlaybooks(rows);
-}
 
 export async function createPlaybook(input: z.input<typeof playbookSchema>) {
   const userId = await requireUser();

@@ -139,7 +139,7 @@ function isTradeLine(type: string): boolean {
 // Format detection
 // ---------------------------------------------------------------------------
 
-export function detectFormat(content: string): "mt4-html" | "mt5-xml" | "csv" | "unknown" {
+function detectFormat(content: string): "mt4-html" | "mt5-xml" | "csv" | "unknown" {
   const trimmed = content.trim();
 
   // MT4 HTML: contains <html and a table with "Ticket" header
@@ -172,7 +172,7 @@ export function detectFormat(content: string): "mt4-html" | "mt5-xml" | "csv" | 
 // MT4 HTML Parser
 // ---------------------------------------------------------------------------
 
-export function parseMT4Html(html: string): ParseResult {
+function parseMT4Html(html: string): ParseResult {
   const trades: ParsedTrade[] = [];
   const errors: string[] = [];
 
@@ -292,7 +292,7 @@ function extractAllXmlBlocks(xml: string, tagName: string): string[] {
   return matches;
 }
 
-export function parseMT5Xml(xml: string): ParseResult {
+function parseMT5Xml(xml: string): ParseResult {
   const trades: ParsedTrade[] = [];
   const errors: string[] = [];
 
@@ -553,7 +553,7 @@ export function splitCsvRow(line: string, delimiter: string): string[] {
   return cells;
 }
 
-export function parseMTCsv(csv: string): ParseResult {
+function parseMTCsv(csv: string): ParseResult {
   const trades: ParsedTrade[] = [];
   const errors: string[] = [];
 

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { SopView } from "@/components/modules/sop";
 import { requireUser } from "@/lib/current-user";
+import { serializable } from "@/lib/serialize";
 
 export default async function SopPage() {
   const userId = await requireUser();
@@ -11,5 +12,5 @@ export default async function SopPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  return <SopView documents={JSON.parse(JSON.stringify(documents))} />;
+  return <SopView documents={serializable(documents)} />;
 }

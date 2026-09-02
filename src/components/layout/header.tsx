@@ -11,6 +11,7 @@ import { SessionFilter } from "@/components/layout/session-filter";
 import { MtStatus } from "@/components/layout/mt-status";
 import { updateUserSettings } from "@/app/actions/settings";
 import type { MetaTraderStatus } from "@/app/actions/metatrader";
+import { routeLabel } from "@/lib/nav";
 import {
   parseDateRangeSearchParams,
   type DateRangePreset,
@@ -18,20 +19,6 @@ import {
 } from "@/lib/date-range";
 import type { SessionName } from "@/lib/domain";
 import { useI18n } from "@/components/layout/i18n-provider";
-
-const routeLabels: Record<string, string> = {
-  "/": "Overview",
-  "/opportunities": "Watchlist",
-  "/journal": "Journal",
-  "/backtest": "Edge Lab",
-  "/sop": "Routine",
-  "/playbook": "Playbook",
-  "/analytics": "Analytics",
-  "/reports": "Reports",
-  "/settings": "Settings",
-  "/import": "Import",
-  "/help": "Help",
-};
 
 const iconButton =
   "flex h-7 w-7 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white";
@@ -54,7 +41,7 @@ export function Header({
     range,
     sessions: activeSessions,
   } = parseDateRangeSearchParams(Object.fromEntries(searchParams.entries()));
-  const label = routeLabels[pathname] ?? "Trade OS";
+  const label = routeLabel(pathname);
 
   function pushParams(next: {
     preset?: DateRangePreset;

@@ -22,8 +22,7 @@ import {
  * Design constraints that shape all of this:
  *
  *  - Only *closed* positions become journal rows. A position that never
- *    resolved is not a trade yet, and the live screen reads the terminal
- *    directly rather than persisting anything.
+ *    resolved is not a trade yet, so open ones are counted and skipped.
  *  - The upsert writes a fixed allowlist of broker-owned columns. Journal
  *    fields - notes, grade, reasons, tags, reviews - are never in the update
  *    clause, because this loop runs every minute over rows a human is editing.
@@ -406,30 +405,4 @@ async function resolveTicker(
     .catch(() => undefined);
 
   return derived;
-}
-
-/** Live positions for the read-only screen. Nothing here is persisted. */
-export async function fetchOpenPositions(userId: string) {
-  const settings = await prisma.userSettings.findUnique({ where: { userId } });
-  if (!settings?.mtMcpUrl) {
-    return { ok: false as const, positions: [], error: "Not configured." };
-  }
-
-  const client = new MetaTraderMcp(settings.mtMcpUrl, settings.mtMcpToken);
-  try {
-    const data = await client.call<{ positions: unknown[] }>(
-      "get_trading_open_positions",
-      { include_orders: false },
-    );
-    return { ok: true as const, positions: data.positions ?? [] };
-  } catch (error) {
-    return {
-      ok: false as const,
-      positions: [],
-      error:
-        error instanceof McpError
-          ? error.message
-          : "Could not reach the terminal.",
-    };
-  }
 }

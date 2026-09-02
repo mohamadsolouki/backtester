@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { SessionName as DbSessionName, SkipReason } from "@prisma/client";
 import { z } from "zod";
 import { getContextTagDefinitions } from "@/app/actions/vocab";
+import { countConfirmations } from "@/lib/context-engine";
 import { requireUser } from "@/lib/current-user";
 
 const createSchema = z.object({
@@ -86,14 +87,6 @@ export async function getOpportunities(filters?: {
   });
 }
 
-export async function getOpportunity(id: string) {
-  const userId = await requireUser();
-  return prisma.opportunity.findFirst({
-    where: { id, userId },
-    include: { contextTags: true, entries: true, trade: true, review: true, screenshots: true },
-  });
-}
-
 export async function updateOpportunityStatus(id: string, status: "PLANNED" | "WATCHING" | "TAKEN" | "SKIPPED" | "NOT_FORMED" | "REVIEWED") {
   const userId = await requireUser();
   const opportunity = await prisma.opportunity.update({
@@ -122,7 +115,7 @@ export async function toggleContextTag(opportunityId: string, tagId: string) {
   });
 
   const tags = await prisma.contextTag.findMany({ where: { opportunityId } });
-  const confirmations = tags.reduce((sum, t) => sum + (t.enabled ? t.weight : 0), 0);
+  const confirmations = countConfirmations(tags);
 
   await prisma.opportunity.update({
     where: { id: opportunityId },
@@ -158,15 +151,6 @@ export async function updateEntry(
 
   revalidatePath("/opportunities");
   revalidatePath("/");
-}
-
-export async function updateOpportunityNotes(id: string, notes: string) {
-  const userId = await requireUser();
-  await prisma.opportunity.update({
-    where: { id, userId },
-    data: { notes },
-  });
-  revalidatePath("/opportunities");
 }
 
 export async function deleteOpportunity(id: string) {

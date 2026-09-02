@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { PlaybookView } from "@/components/modules/playbook";
 import { toPlaybooks } from "@/lib/playbook-serde";
 import { requireUser } from "@/lib/current-user";
+import { serializable } from "@/lib/serialize";
 
 export default async function PlaybookPage() {
   const userId = await requireUser();
@@ -14,5 +15,5 @@ export default async function PlaybookPage() {
 
   const playbooks = toPlaybooks(rows);
 
-  return <PlaybookView playbooks={JSON.parse(JSON.stringify(playbooks))} />;
+  return <PlaybookView playbooks={serializable(playbooks)} />;
 }

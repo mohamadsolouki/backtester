@@ -81,24 +81,6 @@ export async function createTradingAccount(
   return account;
 }
 
-export async function updateTradingAccount(
-  id: string,
-  input: Partial<z.input<typeof accountSchema>>,
-) {
-  const userId = await requireUser();
-  const existing = await prisma.tradingAccount.findFirst({
-    where: { id, userId },
-  });
-  if (!existing) throw new Error("Not found");
-  const data = accountSchema.partial().parse(input);
-  const account = await prisma.tradingAccount.update({
-    where: { id },
-    data,
-  });
-  revalidateAccountPaths();
-  return account;
-}
-
 /** Soft-delete: keeps historical trades linked, hides the account from pickers. */
 export async function archiveTradingAccount(id: string) {
   const userId = await requireUser();

@@ -43,9 +43,3 @@ export async function requireUser(): Promise<string> {
   cachedUserId = created.id;
   return created.id;
 }
-
-/** Full profile row, for headers and settings screens. */
-export async function currentUser() {
-  const id = await requireUser();
-  return prisma.user.findUniqueOrThrow({ where: { id } });
-}

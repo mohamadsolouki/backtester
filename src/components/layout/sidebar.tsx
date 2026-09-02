@@ -3,68 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Activity,
-  BarChart3,
-  BookOpen,
-  ChevronsLeft,
-  ChevronsRight,
-  ClipboardCheck,
-  Database,
-  FileSpreadsheet,
-  HelpCircle,
-  Import,
-  LayoutDashboard,
-  NotebookTabs,
-  Settings,
-  Shield,
-  X,
-  FlaskConical,
-} from "lucide-react";
+import { ChevronsLeft, ChevronsRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { navGroups } from "@/lib/nav";
 import { useI18n } from "./i18n-provider";
-
-type NavItem = {
-  label: string;
-  icon: typeof LayoutDashboard;
-  href: string;
-};
-
-const navGroups: { label: string; items: NavItem[] }[] = [
-  {
-    label: "Plan",
-    items: [
-      { label: "Overview", icon: LayoutDashboard, href: "/" },
-      { label: "Watchlist", icon: Activity, href: "/opportunities" },
-      { label: "Playbook", icon: BookOpen, href: "/playbook" },
-      { label: "Risk", icon: Shield, href: "/risk" },
-    ],
-  },
-  {
-    label: "Execute",
-    items: [
-      { label: "Routine", icon: ClipboardCheck, href: "/sop" },
-      { label: "Journal", icon: NotebookTabs, href: "/journal" },
-    ],
-  },
-  {
-    label: "Analyze",
-    items: [
-      { label: "Analytics", icon: BarChart3, href: "/analytics" },
-      { label: "Edge Lab", icon: Database, href: "/backtest" },
-      { label: "Backtest Lab", icon: FlaskConical, href: "/lab" },
-      { label: "Reports", icon: FileSpreadsheet, href: "/reports" },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { label: "Import", icon: Import, href: "/import" },
-      { label: "Settings", icon: Settings, href: "/settings" },
-      { label: "Help", icon: HelpCircle, href: "/help" },
-    ],
-  },
-];
 
 const COLLAPSE_STORAGE_KEY = "trade-os-sidebar-collapsed";
 

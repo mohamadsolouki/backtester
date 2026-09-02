@@ -14,7 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import type { SessionName } from "@prisma/client";
+import { sessionFromUtc } from "@/lib/mt-normalize";
 
 const payloadSchema = z.object({
   ticker: z.string().min(1).max(20),
@@ -27,15 +27,6 @@ const payloadSchema = z.object({
   account: z.string().max(60).optional(),
   time: z.coerce.date().optional(),
 });
-
-function sessionFromHour(date: Date): SessionName {
-  const hour = date.getUTCHours();
-  if (hour < 7) return "PRE_MARKET";
-  if (hour < 10) return "OPEN";
-  if (hour < 14) return "MIDDAY";
-  if (hour < 17) return "CLOSE";
-  return "POST_MARKET";
-}
 
 export async function POST(request: NextRequest) {
   const token =
@@ -121,7 +112,7 @@ export async function POST(request: NextRequest) {
       ticker,
       direction: payload.action === "buy" ? "LONG" : "SHORT",
       status: "OPEN",
-      sessionName: sessionFromHour(at),
+      sessionName: sessionFromUtc(at),
       quantity: payload.qty ?? 1,
       entryPrice: payload.price,
       stopPrice: payload.sl || undefined,

@@ -45,9 +45,6 @@ next-env.d.ts
 
 /src/generated/prisma
 
-.vercel
-.env*
-
 .claude/
 
 # desktop build output (electron-builder)

@@ -121,20 +121,6 @@ export async function getTrades(filters?: {
   });
 }
 
-export async function getTrade(id: string) {
-  const userId = await requireUser();
-  return prisma.trade.findFirst({
-    where: { id, userId },
-    include: {
-      ruleBreaks: true,
-      review: true,
-      screenshots: true,
-      opportunity: { include: { contextTags: true } },
-      contextTags: true,
-    },
-  });
-}
-
 /** Lazily seeds a trade's own context tags from the user's tag vocabulary, then returns them. */
 export async function ensureTradeContextTags(tradeId: string) {
   const userId = await requireUser();
@@ -385,61 +371,4 @@ export async function bulkCreateTrades(
   revalidatePath("/import");
   revalidatePath("/");
   return { trades: results, skipped, batch };
-}
-
-export async function getTradeStats() {
-  const userId = await requireUser();
-  const trades = await prisma.trade.findMany({
-    where: { userId, status: "CLOSED" },
-    select: {
-      rMultiple: true,
-      pnl: true,
-      openedAt: true,
-      direction: true,
-      ticker: true,
-      sessionName: true,
-    },
-    orderBy: [{ openedAt: "asc" }, { createdAt: "asc" }],
-  });
-
-  const rValues = trades.map((t) => Number(t.rMultiple));
-  const pnlValues = trades.map((t) => Number(t.pnl));
-  const wins = rValues.filter((r) => r > 0);
-  const losses = rValues.filter((r) => r < 0);
-  const grossProfit = wins.reduce((s, r) => s + r, 0);
-  const grossLoss = Math.abs(losses.reduce((s, r) => s + r, 0));
-
-  let equity = 0;
-  let maxEquity = 0;
-  let maxDrawdown = 0;
-  const equityCurve = trades.map((t) => {
-    equity += Number(t.pnl);
-    maxEquity = Math.max(maxEquity, equity);
-    maxDrawdown = Math.min(maxDrawdown, equity - maxEquity);
-    return {
-      date: t.openedAt.toISOString().slice(0, 10),
-      equity,
-      pnl: Number(t.pnl),
-    };
-  });
-
-  return {
-    totalTrades: trades.length,
-    winRate: trades.length ? wins.length / trades.length : 0,
-    profitFactor: grossLoss
-      ? grossProfit / grossLoss
-      : grossProfit > 0
-        ? Infinity
-        : 0,
-    expectancy: trades.length
-      ? rValues.reduce((s, r) => s + r, 0) / trades.length
-      : 0,
-    avgR: trades.length
-      ? rValues.reduce((s, r) => s + r, 0) / trades.length
-      : 0,
-    totalPnl: pnlValues.reduce((s, p) => s + p, 0),
-    maxDrawdown,
-    equityCurve,
-    ruleBreakCount: 0,
-  };
 }

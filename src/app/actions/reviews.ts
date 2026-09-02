@@ -50,9 +50,3 @@ export async function updateReview(id: string, input: Partial<z.infer<typeof rev
   revalidatePath("/journal");
   return review;
 }
-
-export async function deleteReview(id: string) {
-  const userId = await requireUser();
-  await prisma.review.delete({ where: { id, userId } });
-  revalidatePath("/journal");
-}
