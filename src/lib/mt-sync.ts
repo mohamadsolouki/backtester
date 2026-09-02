@@ -46,9 +46,26 @@ export type SyncResult = {
 /** Positions closing while we read could straddle the window edge. */
 const OVERLAP_MINUTES = 120;
 
-export async function syncMetaTrader(userId: string): Promise<SyncResult> {
+/**
+ * @param force Run even with automatic sync switched off. The toggle governs
+ *   the background interval, not the user: pressing "Sync now" is an explicit
+ *   request, and refusing it would leave no way to pull trades on demand.
+ */
+export async function syncMetaTrader(
+  userId: string,
+  { force = false }: { force?: boolean } = {},
+): Promise<SyncResult> {
   const settings = await prisma.userSettings.findUnique({ where: { userId } });
-  if (!settings?.mtSyncEnabled) {
+  if (!settings) {
+    return {
+      ok: false,
+      imported: 0,
+      updated: 0,
+      skipped: 0,
+      error: "MetaTrader is not set up yet.",
+    };
+  }
+  if (!settings.mtSyncEnabled && !force) {
     return {
       ok: false,
       imported: 0,

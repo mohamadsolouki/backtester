@@ -47,10 +47,10 @@ export function DateRangePicker({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-8 items-center gap-2 rounded-md border border-white/12 bg-white/6 px-3 text-[13px] text-white transition-colors hover:border-white/24 hover:bg-white/10"
+        className="flex h-7 items-center gap-1.5 rounded-md border border-white/12 bg-white/6 px-2 text-[12px] whitespace-nowrap text-white/85 transition-colors hover:border-white/24 hover:bg-white/10 hover:text-white"
       >
+        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-white/55" />
         {label}
-        <CalendarDays className="h-3.5 w-3.5 text-white/64" />
       </button>
       {open && (
         <div className="animate-scale-in absolute start-0 z-50 mt-2 flex origin-top-left rtl:origin-top-right overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] shadow-soft max-[640px]:flex-col">

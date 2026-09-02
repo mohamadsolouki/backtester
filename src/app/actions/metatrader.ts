@@ -117,10 +117,13 @@ export async function testMetaTraderConnection() {
   }
 }
 
-/** Manual "Sync now". The interval keeps running either way. */
+/**
+ * Manual "Sync now". The interval keeps running either way, and this runs even
+ * with automatic import switched off - the user asked for it directly.
+ */
 export async function syncMetaTraderNow() {
   const userId = await requireUser();
-  const result = await syncMetaTrader(userId);
+  const result = await syncMetaTrader(userId, { force: true });
   revalidatePath("/settings");
   revalidatePath("/journal");
   return result;
@@ -163,4 +166,60 @@ export async function updateSymbolMap(id: string, ticker: string) {
     data: { ticker: normalized, confirmed: true },
   });
   revalidatePath("/settings");
+}
+
+/** What the top bar needs to show a connection at a glance. */
+export type MetaTraderStatus = {
+  /** An account in this profile is linked to a terminal login. */
+  linked: boolean;
+  syncEnabled: boolean;
+  accountName: string | null;
+  login: number | null;
+  server: string | null;
+  tradeCount: number;
+  lastSyncedAt: string | null;
+  lastSyncError: string | null;
+};
+
+/**
+ * Compact connection summary for the header.
+ *
+ * Deliberately separate from getMetaTraderSettings: this runs on every page
+ * render, so it carries no settings-screen weight and nothing token-shaped.
+ * The account shown is the one that synced most recently - with a single
+ * terminal there is only ever one, and if a profile grew a second link the
+ * live one is the interesting one.
+ */
+export async function getMetaTraderStatus(): Promise<MetaTraderStatus> {
+  const userId = await requireUser();
+
+  const [settings, account] = await Promise.all([
+    prisma.userSettings.findUnique({
+      where: { userId },
+      select: { mtSyncEnabled: true },
+    }),
+    prisma.tradingAccount.findFirst({
+      where: { userId, mtLogin: { not: null } },
+      orderBy: [{ lastSyncedAt: "desc" }, { createdAt: "asc" }],
+      select: {
+        name: true,
+        mtLogin: true,
+        mtServer: true,
+        lastSyncedAt: true,
+        lastSyncError: true,
+        _count: { select: { trades: true } },
+      },
+    }),
+  ]);
+
+  return {
+    linked: Boolean(account),
+    syncEnabled: settings?.mtSyncEnabled ?? false,
+    accountName: account?.name ?? null,
+    login: account?.mtLogin ?? null,
+    server: account?.mtServer ?? null,
+    tradeCount: account?._count.trades ?? 0,
+    lastSyncedAt: account?.lastSyncedAt?.toISOString() ?? null,
+    lastSyncError: account?.lastSyncError ?? null,
+  };
 }
