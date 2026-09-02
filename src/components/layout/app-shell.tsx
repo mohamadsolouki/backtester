@@ -10,11 +10,9 @@ import type { MetaTraderStatus } from "@/app/actions/metatrader";
 
 export function AppShell({
   children,
-  userName,
   mtStatus,
 }: {
   children: React.ReactNode;
-  userName?: string | null;
   mtStatus: MetaTraderStatus;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -31,7 +29,6 @@ export function AppShell({
         <section className="flex h-full min-w-0 flex-col">
           <Header
             openMobileNav={() => setMobileNavOpen(true)}
-            userName={userName}
             mtStatus={mtStatus}
           />
           <div className="thin-scrollbar min-h-0 flex-1 overflow-auto px-2 pt-2 pb-2">

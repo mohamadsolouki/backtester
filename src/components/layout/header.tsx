@@ -4,14 +4,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
 import { format } from "date-fns";
-import { Bell, Moon, PanelLeftClose, Sun } from "lucide-react";
+import { Moon, PanelLeftClose, Sun } from "lucide-react";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { SessionFilter } from "@/components/layout/session-filter";
 import { MtStatus } from "@/components/layout/mt-status";
 import { updateUserSettings } from "@/app/actions/settings";
 import type { MetaTraderStatus } from "@/app/actions/metatrader";
-import { cn } from "@/lib/utils";
 import {
   parseDateRangeSearchParams,
   type DateRangePreset,
@@ -39,11 +38,9 @@ const iconButton =
 
 export function Header({
   openMobileNav,
-  userName,
   mtStatus,
 }: {
   openMobileNav: () => void;
-  userName?: string | null;
   mtStatus: MetaTraderStatus;
 }) {
   const pathname = usePathname();
@@ -92,15 +89,6 @@ export function Header({
       router.replace(query ? `${pathname}?${query}` : pathname);
     });
   }
-
-  const initials = userName
-    ? userName
-        .split(" ")
-        .map((w) => w[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
-    : "TR";
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-white/8 bg-[var(--nav)] px-3 text-white max-[720px]:h-auto max-[720px]:flex-wrap max-[720px]:gap-y-2 max-[720px]:py-2">
@@ -154,24 +142,6 @@ export function Header({
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="block h-4 w-4 dark:hidden" />
           </button>
-          <button
-            className={iconButton}
-            aria-label={t("Notifications")}
-            title={t("Notifications")}
-          >
-            <Bell className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div
-          className={cn(
-            "num flex h-7 w-7 items-center justify-center rounded-full",
-            "border border-[var(--teal-dark)]/50 bg-[var(--teal-dark)]/14",
-            "text-[10.5px] font-semibold text-[var(--teal-dark)]",
-          )}
-          title={userName ?? undefined}
-        >
-          {initials}
         </div>
       </div>
     </header>

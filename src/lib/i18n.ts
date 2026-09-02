@@ -709,7 +709,6 @@ const fa: Dictionary = {
   "trading days": "روز معاملاتی",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "اعلان‌ها",
   "Synced": "همگام‌سازی شد",
   "updated": "به‌روزشده",
   "Already up to date": "از قبل به‌روز است",
@@ -1444,7 +1443,6 @@ const ar: Dictionary = {
   "trading days": "يوم تداول",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "الإشعارات",
   "Synced": "تمت المزامنة",
   "updated": "محدَّث",
   "Already up to date": "محدَّث بالفعل",
@@ -2455,7 +2453,6 @@ const es: Dictionary = {
   "Your standard risk per trade as a percentage of account. Used as a reference benchmark — not enforced. Typical range: 0.5–1.5%.": "Tu riesgo estándar por operación como porcentaje de la cuenta. Referencia, no imposición. Rango típico: 0,5–1,5%.",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "Notificaciones",
   "Synced": "Sincronizado",
   "updated": "actualizadas",
   "Already up to date": "Ya está al día",
@@ -3166,7 +3163,6 @@ const fr: Dictionary = {
   "Your standard risk per trade as a percentage of account. Used as a reference benchmark — not enforced. Typical range: 0.5–1.5%.": "Votre risque standard par trade en pourcentage du compte. Référence, non imposée. Plage typique : 0,5–1,5 %.",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "Notifications",
   "Synced": "Synchronisé",
   "updated": "mises à jour",
   "Already up to date": "Déjà à jour",
@@ -3877,7 +3873,6 @@ const de: Dictionary = {
   "Your standard risk per trade as a percentage of account. Used as a reference benchmark — not enforced. Typical range: 0.5–1.5%.": "Ihr Standardrisiko pro Trade in Prozent des Kontos. Referenzwert, nicht erzwungen. Typisch: 0,5–1,5 %.",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "Benachrichtigungen",
   "Synced": "Synchronisiert",
   "updated": "aktualisiert",
   "Already up to date": "Bereits aktuell",
@@ -4588,7 +4583,6 @@ const tr: Dictionary = {
   "Your standard risk per trade as a percentage of account. Used as a reference benchmark — not enforced. Typical range: 0.5–1.5%.": "Hesabın yüzdesi olarak işlem başına standart riskiniz. Referans amaçlıdır, dayatılmaz. Tipik aralık: %0,5–1,5.",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "Bildirimler",
   "Synced": "Eşitlendi",
   "updated": "güncellendi",
   "Already up to date": "Zaten güncel",
@@ -5299,7 +5293,6 @@ const pt: Dictionary = {
   "Your standard risk per trade as a percentage of account. Used as a reference benchmark — not enforced. Typical range: 0.5–1.5%.": "Seu risco padrão por operação como percentual da conta. Referência, não imposição. Faixa típica: 0,5–1,5%.",
 
   // --- MetaTrader sync + top bar
-  "Notifications": "Notificações",
   "Synced": "Sincronizado",
   "updated": "atualizadas",
   "Already up to date": "Já está atualizado",
