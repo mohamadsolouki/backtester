@@ -44,7 +44,6 @@ function runMigrations(Database, dbFile, migrationsDir) {
   const db = new Database(dbFile);
   try {
     db.pragma("journal_mode = WAL");
-    db.pragma("foreign_keys = ON");
     ensureLedger(db);
 
     const applied = new Set(
@@ -89,7 +88,32 @@ function runMigrations(Database, dbFile, migrationsDir) {
           startedAt,
         );
       });
-      apply();
+
+      // Foreign keys MUST be disabled from outside the transaction.
+      //
+      // Prisma rewrites a changed table by creating `new_Foo`, copying rows
+      // across, dropping `Foo` and renaming - and its SQL opens with
+      // `PRAGMA foreign_keys=OFF` precisely because that DROP would otherwise
+      // fire every ON DELETE CASCADE pointing at the table. SQLite makes that
+      // pragma a silent no-op inside a transaction, so setting it here is the
+      // only thing standing between a parent-table migration and the user's
+      // entire journal. (`defer_foreign_keys` is not a substitute: it delays
+      // constraint *checks*, it does not stop cascade *actions*.)
+      db.pragma("foreign_keys = OFF");
+      try {
+        apply();
+      } finally {
+        db.pragma("foreign_keys = ON");
+      }
+
+      // Re-assert what was switched off, rather than trusting the SQL.
+      const violations = db.pragma("foreign_key_check");
+      if (violations.length) {
+        throw new Error(
+          `Migration ${name} left ${violations.length} foreign key violation(s); database not modified further.`,
+        );
+      }
+
       done.push(name);
     }
 

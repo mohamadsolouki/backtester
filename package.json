@@ -1,7 +1,7 @@
 {
   "name": "trade-os",
   "productName": "Trade OS",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Trading journal that syncs closed positions straight from MetaTrader 5.",
   "author": {
