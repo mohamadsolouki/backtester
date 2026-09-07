@@ -41,7 +41,7 @@ export function HelpView() {
   const active = helpModules.find((m) => m.id === activeId) ?? null;
 
   return (
-    <ModuleShell title={t("Help Center")} eyebrow={t("System")} description={t("Guides and reference for every module in Trade OS.")}>
+    <ModuleShell title={t("Help Center")} eyebrow={t("System")} description={t("Guides and reference for every module in Trade Journal.")}>
       <div className="grid grid-cols-[240px_minmax(0,1fr)] gap-4 max-[768px]:grid-cols-1">
         <nav className="space-y-3">
           <button
@@ -106,7 +106,7 @@ function QuickStartPanel() {
         <div className="eyebrow text-[var(--teal-dark)]">{t("Getting started")}</div>
         <h2 className="font-display font-semibold mt-1 text-[22px] text-[var(--ink)]">{t("The Plan → Execute → Analyze loop")}</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--muted)]">
-          {t("Trade OS is built around one workflow: plan an idea, execute and journal it, then analyze what actually works. Five steps to get fully set up.")}
+          {t("Trade Journal is built around one workflow: plan an idea, execute and journal it, then analyze what actually works. Five steps to get fully set up.")}
         </p>
       </div>
 

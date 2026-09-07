@@ -37,9 +37,9 @@ export function OnboardingBanner() {
         <X className="h-4 w-4" />
       </button>
 
-      <p className="font-display font-semibold relative text-[16px] text-[var(--teal-dark)]">{t("Welcome to Trade OS")}</p>
+      <p className="font-display font-semibold relative text-[16px] text-[var(--teal-dark)]">{t("Welcome to Trade Journal")}</p>
       <p className="relative mt-1 text-[12px] text-[var(--muted)]">
-        {t("Trade OS follows a simple loop: Plan your trades, Execute them, then Analyze your edge.")}
+        {t("Trade Journal follows a simple loop: Plan your trades, Execute them, then Analyze your edge.")}
       </p>
 
       <div className="stagger relative mt-3 grid grid-cols-3 gap-2 max-[560px]:grid-cols-1">

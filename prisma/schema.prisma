@@ -100,7 +100,7 @@ enum TradePlatform {
   OTHER
 }
 
-/// The single local profile that owns every row. Trade OS is a one-person
+/// The single local profile that owns every row. Trade Journal is a one-person
 /// desktop app: there is no sign-in, so this carries no credentials.
 model User {
   id        String   @id @default(cuid())

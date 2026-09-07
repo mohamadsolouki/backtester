@@ -29,7 +29,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Trade OS",
+  title: "Trade Journal",
   description: "Internal operating system for discretionary trading.",
 };
 

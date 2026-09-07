@@ -90,7 +90,7 @@ export function MtStatus({ initial }: { initial: MetaTraderStatus }) {
       } else {
         toast.error(result.error ?? t("Sync failed"), {
           description: t(
-            "Keep the MetaTrader 5 terminal open and logged in on this PC. Trade OS reads closed positions straight from the running terminal.",
+            "Keep the MetaTrader 5 terminal open and logged in on this PC. Trade Journal reads closed positions straight from the running terminal.",
           ),
         });
         setOpen(true);
@@ -225,7 +225,7 @@ export function MtStatus({ initial }: { initial: MetaTraderStatus }) {
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
                 {t(
-                  "Keep the MetaTrader 5 terminal open and logged in on this PC. Trade OS reads closed positions straight from the running terminal.",
+                  "Keep the MetaTrader 5 terminal open and logged in on this PC. Trade Journal reads closed positions straight from the running terminal.",
                 )}
               </p>
             </div>

@@ -28,7 +28,7 @@ export type NavItem = {
  * The sidebar renders these groups; the header resolves the current page title
  * from the same list. They were previously two hand-maintained maps, which had
  * already drifted - /risk and /lab existed in the sidebar but not in the
- * header's map, so both pages showed a bare "Trade OS" as their title.
+ * header's map, so both pages showed a bare "Trade Journal" as their title.
  */
 export const navGroups: { label: string; items: NavItem[] }[] = [
   {
@@ -72,5 +72,5 @@ const labelsByHref = new Map(
 
 /** Page title for the header. Untranslated - callers pass it through `t`. */
 export function routeLabel(pathname: string): string {
-  return labelsByHref.get(pathname) ?? "Trade OS";
+  return labelsByHref.get(pathname) ?? "Trade Journal";
 }

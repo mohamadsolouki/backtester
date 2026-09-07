@@ -103,7 +103,7 @@ export class MetaTraderMcp {
       params: {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: {},
-        clientInfo: { name: "Trade OS", version: "1.0" },
+        clientInfo: { name: "Trade Journal", version: "1.0" },
       },
     });
 

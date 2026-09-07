@@ -6,7 +6,7 @@
 import sharp from "sharp";
 import { writeFileSync } from "node:fs";
 
-// Trade OS mark: an upward equity step on the app's dark ground, in the
+// Trade Journal mark: an upward equity step on the app's dark ground, in the
 // product teal. Simple enough to stay legible at 16px in a taskbar.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#0a1413"/>

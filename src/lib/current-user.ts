@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 /**
- * Trade OS is a single-user desktop app: the database lives in the user's own
+ * Trade Journal is a single-user desktop app: the database lives in the user's own
  * profile folder and there is nobody else to authenticate against. Instead of
  * a login wall, the app resolves (and on first launch creates) one local
  * profile that owns every row.
@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
  * they keep the door open for exporting or syncing a profile later.
  */
 
-const LOCAL_EMAIL = "local@tradeos.app";
+const LOCAL_EMAIL = "local@tradejournal.app";
 
 let cachedUserId: string | null = null;
 
