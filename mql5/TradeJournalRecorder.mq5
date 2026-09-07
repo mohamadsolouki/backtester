@@ -1,6 +1,6 @@
 //+------------------------------------------------------------------+
-//|                                             TradeOSJournal.mq5   |
-//|                        Companion Expert Advisor for Trade OS     |
+//|                                             TradeJournalRecorder.mq5   |
+//|                        Companion Expert Advisor for Trade Journal     |
 //+------------------------------------------------------------------+
 //| Records the two things the terminal's history cannot give the     |
 //| journal after the fact:                                           |
@@ -15,19 +15,19 @@
 //| This EA places no orders and modifies nothing. It only observes.  |
 //|                                                                   |
 //| Output is one JSON object per line appended to                     |
-//|   <Terminal Common>\Files\TradeOS\costs.jsonl                      |
-//| which Trade OS reads on its next sync. Writing to a file rather    |
+//|   <Terminal Common>\Files\TradeJournal\costs.jsonl                      |
+//| which Trade Journal reads on its next sync. Writing to a file rather    |
 //| than calling the app over HTTP avoids two things that would        |
 //| otherwise need manual setup on every machine: whitelisting a URL   |
 //| under Tools > Options > Expert Advisors, and somehow telling the   |
 //| EA which port the app picked this launch.                          |
 //+------------------------------------------------------------------+
-#property copyright "Trade OS"
+#property copyright "Trade Journal"
 #property version   "1.00"
 #property strict
-#property description "Records exact trade costs and MAE/MFE for the Trade OS journal. Places no orders."
+#property description "Records exact trade costs and MAE/MFE for the Trade Journal journal. Places no orders."
 
-input string OutputFolder = "TradeOS";          // Subfolder under the common Files directory
+input string OutputFolder = "TradeJournal";          // Subfolder under the common Files directory
 input bool   VerboseLog   = false;              // Print each recorded close to the Experts log
 
 //--- Excursion tracking for positions currently open.
@@ -77,7 +77,7 @@ int OnInit()
    ArrayResize(g_adverse, 0);
    ArrayResize(g_favourable, 0);
 
-   PrintFormat("Trade OS journal recorder active. Writing to Common\\Files\\%s",
+   PrintFormat("Trade Journal journal recorder active. Writing to Common\\Files\\%s",
                OutputPath());
    return INIT_SUCCEEDED;
   }
@@ -141,7 +141,7 @@ void AppendLine(const string line)
                          FILE_READ | FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(handle == INVALID_HANDLE)
      {
-      PrintFormat("Trade OS: could not open %s (error %d)", OutputPath(), GetLastError());
+      PrintFormat("Trade Journal: could not open %s (error %d)", OutputPath(), GetLastError());
       return;
      }
 
@@ -191,7 +191,7 @@ void RecordClosedPosition(const long positionId)
    double favourable = (index >= 0) ? g_favourable[index] : 0.0;
    bool   tracked    = (index >= 0);
 
-   // Prices are written at full precision; Trade OS converts the excursions
+   // Prices are written at full precision; Trade Journal converts the excursions
    // into R using the stop that was in force at entry.
    string line = StringFormat(
                     "{\"positionId\":%I64d,\"symbol\":\"%s\",\"closedAt\":\"%s\",\"commission\":%.4f,\"swap\":%.4f,\"fee\":%.4f,\"grossProfit\":%.4f,\"adversePrice\":%.8f,\"favourablePrice\":%.8f,\"excursionTracked\":%s}",
@@ -209,7 +209,7 @@ void RecordClosedPosition(const long positionId)
    AppendLine(line);
 
    if(VerboseLog)
-      PrintFormat("Trade OS recorded position %I64d: costs %.2f, MAE %.5f, MFE %.5f",
+      PrintFormat("Trade Journal recorded position %I64d: costs %.2f, MAE %.5f, MFE %.5f",
                   positionId, commission + swap + fee, adverse, favourable);
 
    if(index >= 0)
