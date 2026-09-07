@@ -2,7 +2,7 @@
 
 A trading journal that runs on your own PC.
 
-Trade OS pulls closed positions straight out of the MetaTrader 5 terminal on the
+Trade Journal pulls closed positions straight out of the MetaTrader 5 terminal on the
 same machine, so the journal fills itself. Around that it gives you the parts a
 discretionary trader actually works in: a watchlist with context grading, E1/E2/E3
 entry planning, a routine and playbook to hold yourself to, edge analytics,
@@ -17,7 +17,7 @@ terminal running beside it on `127.0.0.1`.
 
 ## Install
 
-Run `Trade OS-Setup-1.0.0.exe`. It installs into your user profile and needs no
+Run `Trade Journal-Setup-1.0.0.exe`. It installs into your user profile and needs no
 administrator rights.
 
 Windows SmartScreen will warn that the publisher is unknown, because the
@@ -26,11 +26,11 @@ paid certificate; until one is bought, every machine shows this warning once.
 
 | What | Where |
 | --- | --- |
-| Database and user data | `%APPDATA%\Trade OS\` |
-| Logs — start here when something is wrong | `%APPDATA%\Trade OS\logs\` |
+| Database and user data | `%APPDATA%\Trade Journal\` |
+| Logs — start here when something is wrong | `%APPDATA%\Trade Journal\logs\` |
 
 User data lives outside the install directory and survives both uninstall and
-upgrade. To move to another machine, copy `%APPDATA%\Trade OS\tradeos.db`.
+upgrade. To move to another machine, copy `%APPDATA%\Trade Journal\tradejournal.db`.
 
 ---
 
@@ -58,20 +58,20 @@ Spanish, French, German, Turkish, Portuguese), and a light and dark theme.
 
 ## Connect MetaTrader 5
 
-The terminal ships its own MCP servers. Trade OS talks to the **Terminal**
+The terminal ships its own MCP servers. Trade Journal talks to the **Terminal**
 server, and only ever reads from it.
 
 1. Open MetaTrader 5 and log into the account you want journalled.
 2. Find the terminal's MCP address and access token in MetaTrader's settings.
    The default address is `http://127.0.0.1:22346/mcp`.
-3. In Trade OS open **Settings → MetaTrader**, paste the token, and press
+3. In Trade Journal open **Settings → MetaTrader**, paste the token, and press
    **Test connection**. It reports the account, server and the measured broker
    clock offset.
 4. Tick **Import closed trades automatically**, then press **Sync now** for the
    first backfill.
 
 Once connected, the top bar carries an **MT5** indicator showing how long ago
-the last sync landed, with a one-click sync beside it. Trade OS polls every 60
+the last sync landed, with a one-click sync beside it. Trade Journal polls every 60
 seconds while it is open.
 
 **The terminal must be running and logged in.** Nothing imports while it is
@@ -84,7 +84,7 @@ sync. It writes broker-owned columns only.
 
 ### Symbols and time
 
-Broker symbols carry decoration (`XAUUSD@`, `US30.U26`). Trade OS unifies them
+Broker symbols carry decoration (`XAUUSD@`, `US30.U26`). Trade Journal unifies them
 for statistics while preserving the raw symbol, and lists each derived mapping
 as **unconfirmed** under Settings → MetaTrader until you approve it. Check these:
 silently merging two instruments corrupts statistics in a way that is hard to
@@ -103,16 +103,16 @@ history tools, so imported trades otherwise carry the broker's **gross** profit.
 Maximum adverse and favourable excursion exist only while a position is open and
 cannot be reconstructed afterwards at all.
 
-`mql5/TradeOSJournal.mq5` records both. It places no orders and modifies nothing.
+`mql5/TradeJournalRecorder.mq5` records both. It places no orders and modifies nothing.
 
-1. Copy `mql5/TradeOSJournal.mq5` into
-   `<terminal data folder>\MQL5\Experts\TradeOS\`.
+1. Copy `mql5/TradeJournalRecorder.mq5` into
+   `<terminal data folder>\MQL5\Experts\TradeJournal\`.
 2. In MetaEditor, open it and press **Compile** (F7).
-3. In MetaTrader, drag **TradeOSJournal** from the Navigator onto any one chart.
+3. In MetaTrader, drag **TradeJournalRecorder** from the Navigator onto any one chart.
    One chart is enough — it watches every position on the account.
 4. Ensure **Algo Trading** is enabled in the toolbar.
 
-It appends to `<Common>\Files\TradeOS\costs.jsonl`, which Trade OS reads on its
+It appends to `<Common>\Files\TradeJournal\costs.jsonl`, which Trade Journal reads on its
 next sync. No URL whitelisting is needed.
 
 Excursions are only recorded for positions opened *after* the EA is attached.
@@ -122,7 +122,7 @@ Earlier trades keep whatever MAE/MFE they already had rather than being zeroed.
 
 ## TradingView alerts (optional)
 
-Trade OS accepts TradingView webhook alerts on
+Trade Journal accepts TradingView webhook alerts on
 `POST /api/webhooks/tradingview?token=…`, which open and close trades
 automatically. The token is generated in Settings. This only works while the app
 is open, since the server runs inside it.
@@ -163,11 +163,11 @@ npm run prisma:migrate    # create and apply a migration
 ```
 
 `prisma.config.ts` points the CLI at your **real** database in
-`%APPDATA%\Trade OS`. When authoring a migration, point it somewhere disposable
+`%APPDATA%\Trade Journal`. When authoring a migration, point it somewhere disposable
 first:
 
 ```bash
-TRADEOS_DATA_DIR=/tmp/scratch npx prisma migrate dev --name your_change
+TRADEJOURNAL_DATA_DIR=/tmp/scratch npx prisma migrate dev --name your_change
 ```
 
 Then verify the migration against a *copy* of a real database before shipping
@@ -177,7 +177,7 @@ than it sounds.
 ### Building the installer
 
 ```bash
-npm run dist         # release/Trade OS-Setup-<version>.exe
+npm run dist         # release/Trade Journal-Setup-<version>.exe
 npm run icon         # regenerate build/icon.png after editing the mark
 ```
 

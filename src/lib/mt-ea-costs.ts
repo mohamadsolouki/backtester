@@ -33,7 +33,7 @@ export type EaCostRecord = {
 
 /** Default location of the terminal's shared Files folder on Windows. */
 export function defaultCostsFile(): string {
-  const override = process.env.TRADEOS_EA_COSTS_FILE;
+  const override = process.env.TRADEJOURNAL_EA_COSTS_FILE;
   if (override) return override;
 
   const appData = process.env.APPDATA;

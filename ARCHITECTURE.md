@@ -1,6 +1,6 @@
 # Architecture
 
-How Trade OS is put together, and why the non-obvious parts are the way they
+How Trade Journal is put together, and why the non-obvious parts are the way they
 are. Read this before changing packaging, migrations, or the sync loop — each
 has a failure mode that is silent until it reaches a user's machine.
 
@@ -14,7 +14,7 @@ Electron main process  (electron/main.js -> app-main.js)
 Next.js standalone server  (.next/standalone/server.js, 127.0.0.1)
   │  App Router, React Server Components, server actions
   ▼
-SQLite  (%APPDATA%\Trade OS\tradeos.db)
+SQLite  (%APPDATA%\Trade Journal\tradejournal.db)
      via Prisma 7 + @prisma/adapter-better-sqlite3
 ```
 
@@ -135,7 +135,7 @@ load from inside an asar, hence `asarUnpack`.
 ## Debugging a packaged build
 
 `electron/main.js` is a crash-first entry point: it writes
-`%APPDATA%\Trade OS\logs\boot.log` before loading anything else, then loads
+`%APPDATA%\Trade Journal\logs\boot.log` before loading anything else, then loads
 `electron/app-main.js` inside a try/catch. A packaged Windows app has no
 console, so without this a failure while the main module loads is completely
 silent.

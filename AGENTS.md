@@ -8,7 +8,7 @@ differ from your training data. Read the relevant guide in
 
 ## What this app is
 
-Trade OS is a single-user Windows desktop app: an Electron shell around a Next.js
+Trade Journal is a single-user Windows desktop app: an Electron shell around a Next.js
 standalone server talking to a local SQLite file. No auth, no network, no
 tenancy. See [ARCHITECTURE.md](ARCHITECTURE.md) before changing packaging,
 migrations, or the MetaTrader sync loop — each has a failure mode that stays
@@ -34,7 +34,7 @@ npm run build
   over rows a human is editing.
 - **Migrations that redefine a table can delete everything.** Read the
   [migrations section](ARCHITECTURE.md#migrations) in full. Author against a
-  scratch `TRADEOS_DATA_DIR`, never your real database, and verify against a
+  scratch `TRADEJOURNAL_DATA_DIR`, never your real database, and verify against a
   *copy* of a real one by comparing row counts before and after.
 - **Server → client data goes through `serializable()`** (`src/lib/serialize.ts`).
   Prisma `Decimal` and `Date` do not cross the boundary.

@@ -1,6 +1,6 @@
 //+------------------------------------------------------------------+
-//|                                             TradeJournalRecorder.mq5   |
-//|                        Companion Expert Advisor for Trade Journal     |
+//|                                       TradeJournalRecorder.mq5   |
+//|                     Companion Expert Advisor for Trade Journal   |
 //+------------------------------------------------------------------+
 //| Records the two things the terminal's history cannot give the     |
 //| journal after the fact:                                           |
@@ -15,9 +15,9 @@
 //| This EA places no orders and modifies nothing. It only observes.  |
 //|                                                                   |
 //| Output is one JSON object per line appended to                     |
-//|   <Terminal Common>\Files\TradeJournal\costs.jsonl                      |
-//| which Trade Journal reads on its next sync. Writing to a file rather    |
-//| than calling the app over HTTP avoids two things that would        |
+//|   <Terminal Common>\Files\TradeJournal\costs.jsonl                 |
+//| which Trade Journal reads on its next sync. Writing to a file      |
+//| rather than calling the app over HTTP avoids two things that would |
 //| otherwise need manual setup on every machine: whitelisting a URL   |
 //| under Tools > Options > Expert Advisors, and somehow telling the   |
 //| EA which port the app picked this launch.                          |
@@ -25,7 +25,7 @@
 #property copyright "Trade Journal"
 #property version   "1.00"
 #property strict
-#property description "Records exact trade costs and MAE/MFE for the Trade Journal journal. Places no orders."
+#property description "Records exact trade costs and MAE/MFE for the Trade Journal app. Places no orders."
 
 input string OutputFolder = "TradeJournal";          // Subfolder under the common Files directory
 input bool   VerboseLog   = false;              // Print each recorded close to the Experts log
@@ -77,7 +77,7 @@ int OnInit()
    ArrayResize(g_adverse, 0);
    ArrayResize(g_favourable, 0);
 
-   PrintFormat("Trade Journal journal recorder active. Writing to Common\\Files\\%s",
+   PrintFormat("Trade Journal recorder active. Writing to Common\\Files\\%s",
                OutputPath());
    return INIT_SUCCEEDED;
   }
