@@ -1,4 +1,4 @@
-# Trade OS
+# Trade Journal
 
 A trading journal that runs on your own PC.
 
