@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Reads what the TradeOSJournal Expert Advisor recorded.
+ * Reads what the TradeJournalRecorder Expert Advisor recorded.
  *
  * Two facts about a trade exist only inside the running terminal and cannot be
  * recovered from closed history afterwards:
@@ -45,7 +45,7 @@ export function defaultCostsFile(): string {
     "Terminal",
     "Common",
     "Files",
-    "TradeOS",
+    "TradeJournal",
     "costs.jsonl",
   );
 }

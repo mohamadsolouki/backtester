@@ -78,7 +78,7 @@ users to accept unsigned binaries.
 ### Backup
 
 The database is one SQLite file with no in-app export. A one-click backup (and
-restore) of `tradeos.db` is cheap and removes the "I reinstalled Windows"
+restore) of `tradejournal.db` is cheap and removes the "I reinstalled Windows"
 failure mode. Copying the file is the documented workaround today.
 
 ---

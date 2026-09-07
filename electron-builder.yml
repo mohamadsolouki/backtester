@@ -1,5 +1,5 @@
-appId: app.tradeos.desktop
-productName: Trade OS
+appId: app.tradejournal.desktop
+productName: Trade Journal
 copyright: Copyright (c) 2026 Mohamad Solouki
 
 directories:
@@ -54,6 +54,6 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Trade OS
-  # User data lives in %APPDATA%\Trade OS and must survive uninstall/reinstall.
+  shortcutName: Trade Journal
+  # User data lives in %APPDATA%\Trade Journal and must survive uninstall/reinstall.
   deleteAppDataOnUninstall: false

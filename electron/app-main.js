@@ -34,7 +34,7 @@ function initLogging(dataDir) {
   const dir = join(dataDir, "logs");
   mkdirSync(dir, { recursive: true });
   logFile = join(dir, "main.log");
-  log("---- Trade OS starting ----");
+  log("---- Trade Journal starting ----");
   log("packaged:", String(app.isPackaged), "electron:", process.versions.electron);
   log("dataDir:", dataDir);
   log("resourcesPath:", process.resourcesPath || "(none)");
@@ -175,7 +175,7 @@ async function startServer(dataDir) {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
-      TRADEOS_DATA_DIR: dataDir,
+      TRADEJOURNAL_DATA_DIR: dataDir,
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
@@ -187,8 +187,8 @@ async function startServer(dataDir) {
     serverProcess = null;
     if (code !== 0 && !app.isQuiting) {
       dialog.showErrorBox(
-        "Trade OS stopped",
-        `The app server exited unexpectedly (code ${code}). Restart Trade OS to continue.`,
+        "Trade Journal stopped",
+        `The app server exited unexpectedly (code ${code}). Restart Trade Journal to continue.`,
       );
       app.quit();
     }
@@ -208,7 +208,7 @@ function createWindow(port) {
     minHeight: 700,
     show: false,
     backgroundColor: "#f3f1ea",
-    title: "Trade OS",
+    title: "Trade Journal",
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -236,7 +236,7 @@ async function boot() {
     const paths = resolvePaths();
     const applied = runMigrations(
       Database,
-      join(dataDir, "tradeos.db"),
+      join(dataDir, "tradejournal.db"),
       paths.migrations,
     );
     if (applied.length) {
@@ -245,7 +245,7 @@ async function boot() {
   } catch (error) {
     dialog.showErrorBox(
       "Database could not be prepared",
-      `Trade OS could not set up its database.\n\n${error.message}`,
+      `Trade Journal could not set up its database.\n\n${error.message}`,
     );
     app.quit();
     return;
@@ -258,7 +258,7 @@ async function boot() {
   } catch (error) {
     log("STARTUP FAILED:", error.stack || error.message);
     dialog.showErrorBox(
-      "Trade OS could not start",
+      "Trade Journal could not start",
       `${error.message}
 
 Details: ${join(dataDir, "logs", "main.log")}`,
@@ -270,7 +270,7 @@ Details: ${join(dataDir, "logs", "main.log")}`,
 process.on("uncaughtException", (error) => {
   log("UNCAUGHT:", error.stack || error.message);
   try {
-    dialog.showErrorBox("Trade OS crashed", error.message);
+    dialog.showErrorBox("Trade Journal crashed", error.message);
   } catch {}
   app.exit(1);
 });

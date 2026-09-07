@@ -5,13 +5,13 @@ import { join } from "node:path";
 // through the driver adapter in src/lib/prisma.ts, which resolves the same
 // location via lib/data-dir.ts.
 function cliDatabaseUrl() {
-  if (process.env.TRADEOS_DATA_DIR) {
-    return `file:${join(process.env.TRADEOS_DATA_DIR, "tradeos.db")}`;
+  if (process.env.TRADEJOURNAL_DATA_DIR) {
+    return `file:${join(process.env.TRADEJOURNAL_DATA_DIR, "tradejournal.db")}`;
   }
   if (process.platform === "win32" && process.env.APPDATA) {
-    return `file:${join(process.env.APPDATA, "Trade OS", "tradeos.db")}`;
+    return `file:${join(process.env.APPDATA, "Trade Journal", "tradejournal.db")}`;
   }
-  return `file:${join(process.cwd(), ".data", "tradeos.db")}`;
+  return `file:${join(process.cwd(), ".data", "tradejournal.db")}`;
 }
 
 export default defineConfig({

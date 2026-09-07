@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
     // vendor code. Linting it drowned the report in thousands of findings
     // about files nobody edits.
     "release/**",
-    // Local SQLite data directory used when TRADEOS_DATA_DIR is unset.
+    // Local SQLite data directory used when TRADEJOURNAL_DATA_DIR is unset.
     ".data/**",
   ]),
 ]);

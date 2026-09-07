@@ -50,7 +50,7 @@ next-env.d.ts
 # desktop build output (electron-builder)
 /release/
 
-# local database used when TRADEOS_DATA_DIR is unset (dev fallback)
+# local database used when TRADEJOURNAL_DATA_DIR is unset (dev fallback)
 /.data/
 *.db
 *.db-shm

@@ -19,7 +19,7 @@ const os = require("node:os");
 
 function bootLogPath() {
   const base = process.env.APPDATA || os.tmpdir();
-  const dir = join(base, "Trade OS", "logs");
+  const dir = join(base, "Trade Journal", "logs");
   mkdirSync(dir, { recursive: true });
   return join(dir, "boot.log");
 }
