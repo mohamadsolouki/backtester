@@ -6,17 +6,19 @@
 import sharp from "sharp";
 import { writeFileSync } from "node:fs";
 
-// Trade Journal mark: an upward equity step on the app's dark ground, in the
-// product teal. Simple enough to stay legible at 16px in a taskbar.
+// Trade Journal mark: a bound ledger on the sidebar's dark ground, with an
+// equity curve rising across its page. Two shapes carry the whole idea, which
+// is what keeps it readable at 16px in a taskbar - the teal spine and the pale
+// page survive the downscale even after the chart line has blurred to a smear.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0a1413"/>
-  <g stroke="#0f9f95" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <polyline points="96,352 200,248 288,320 416,160"/>
-  </g>
-  <circle cx="416" cy="160" r="30" fill="#22c9bc"/>
-  <g stroke="#e3a23a" stroke-width="20" stroke-linecap="round">
-    <line x1="96" y1="416" x2="416" y2="416"/>
-  </g>
+  <rect width="512" height="512" rx="112" fill="#0a1e1c"/>
+  <rect x="104" y="88" width="304" height="336" rx="28" fill="#0f9f95"/>
+  <line x1="136" y1="128" x2="136" y2="384" stroke="#08746f" stroke-width="12" stroke-linecap="round"/>
+  <rect x="168" y="102" width="226" height="308" rx="12" fill="#f3f1ea"/>
+  <polyline points="200,344 250,286 296,318 362,206"
+            stroke="#08746f" stroke-width="26"
+            stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="362" cy="206" r="23" fill="#b9740e"/>
 </svg>`;
 
 const png = await sharp(Buffer.from(svg)).resize(512, 512).png().toBuffer();
